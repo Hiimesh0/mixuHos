@@ -153,6 +153,11 @@ const PatientRegistration: React.FC = () => {
   const [showLockedBanner, setShowLockedBanner] = useState<boolean>(false);
   const [isLockedBannerFading, setIsLockedBannerFading] = useState<boolean>(false);
 
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isPrintingSticker, setIsPrintingSticker] = useState<boolean>(false);
+  const [scannedBarcode, setScannedBarcode] = useState<string>('');
+  const [loadedSavedPatient, setLoadedSavedPatient] = useState<PatientRecord | null>(null);
+
   // Auto-hide "Patient Registered — Record Locked" banner after 5 seconds without unlocking the record
   useEffect(() => {
     if (!isLocked) {
@@ -178,11 +183,6 @@ const PatientRegistration: React.FC = () => {
       window.clearTimeout(hideTimer);
     };
   }, [isLocked, loadedSavedPatient?.uhid, editId]);
-
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [isPrintingSticker, setIsPrintingSticker] = useState<boolean>(false);
-  const [scannedBarcode, setScannedBarcode] = useState<string>('');
-  const [loadedSavedPatient, setLoadedSavedPatient] = useState<PatientRecord | null>(null);
   const [isCameraModalOpen, setIsCameraModalOpen] = useState<boolean>(false);
   const [pendingScannedPatient, setPendingScannedPatient] = useState<PatientRecord | null>(null);
   const [showUnsavedConfirmModal, setShowUnsavedConfirmModal] = useState<boolean>(false);
