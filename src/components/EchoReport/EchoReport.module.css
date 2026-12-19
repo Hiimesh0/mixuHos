@@ -727,3 +727,102 @@
   .section { padding: 12px; }
   .printPatientGrid { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   Patient Registration-Aligned 12-Column Structured Grid & Field Sizing
+   ========================================================================== */
+.section {
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-items: start;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.stackedLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted, #475569);
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.colSpan1 { grid-column: span 1; }
+.colSpan2 { grid-column: span 2; }
+.colSpan3 { grid-column: span 3; }
+.colSpan4 { grid-column: span 4; }
+.colSpan5 { grid-column: span 5; }
+.colSpan6 { grid-column: span 6; }
+.colSpan7 { grid-column: span 7; }
+.colSpan8 { grid-column: span 8; }
+.colSpan9 { grid-column: span 9; }
+.colSpan10 { grid-column: span 10; }
+.colSpan11 { grid-column: span 11; }
+.colSpan12 { grid-column: span 12; }
+
+.uhidCompactRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.uhidSearchBtn {
+  height: 36px;
+  width: 36px;
+  padding: 0;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: #ffffff;
+  color: var(--text-main, #0f172a);
+  cursor: pointer;
+}
+
+.uhidSearchBtn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: var(--primary, #0f766e);
+  color: var(--primary, #0f766e);
+}
+
+@media (max-width: 1024px) {
+  .formGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .colSpan7, .colSpan8, .colSpan9, .colSpan10, .colSpan11, .colSpan12 {
+    grid-column: span 6;
+  }
+  .colSpan4, .colSpan5, .colSpan6 {
+    grid-column: span 3;
+  }
+  .colSpan1, .colSpan2, .colSpan3 {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+  .colSpan1, .colSpan2, .colSpan3, .colSpan4, .colSpan5, .colSpan6,
+  .colSpan7, .colSpan8, .colSpan9, .colSpan10, .colSpan11, .colSpan12 {
+    grid-column: span 1;
+  }
+}
