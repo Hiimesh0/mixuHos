@@ -42,10 +42,13 @@
       "target": [
         "nsis"
       ],
-      "icon": "public/icon-512x512.png"
+      "icon": "public/favicon.ico"
     },
     "nsis": {
       "artifactName": "MixuHospital-Setup.exe",
+      "installerIcon": "public/favicon.ico",
+      "uninstallerIcon": "public/favicon.ico",
+      "installerHeaderIcon": "public/favicon.ico",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,

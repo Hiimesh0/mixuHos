@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, shell, session } = require('electron');
 const path = require('path');
 const http = require('http');
 const { spawn } = require('child_process');
@@ -94,7 +94,9 @@ function stopOwnedBackend() {
 }
 
 function createMainWindow() {
-  const iconPath = path.join(__dirname, '../public/favicon.ico');
+  const distIcon = path.join(__dirname, '../dist/favicon.ico');
+  const pubIcon = path.join(__dirname, '../public/favicon.ico');
+  const iconPath = fs.existsSync(distIcon) ? distIcon : (fs.existsSync(pubIcon) ? pubIcon : undefined);
 
   mainWindow = new BrowserWindow({
     width: 1400,
@@ -102,7 +104,7 @@ function createMainWindow() {
     minWidth: 1024,
     minHeight: 680,
     title: 'Mixu Hospital',
-    icon: fs.existsSync(iconPath) ? iconPath : undefined,
+    icon: iconPath,
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -146,6 +148,11 @@ if (!gotLock) {
   });
 
   app.whenReady().then(async () => {
+    try {
+      await session.defaultSession.clearCache();
+    } catch {
+      // Ignore cache clear errors
+    }
     await ensureBackendRunning();
     createMainWindow();
 
