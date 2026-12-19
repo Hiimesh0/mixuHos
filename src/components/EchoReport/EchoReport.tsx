@@ -606,11 +606,11 @@ export const EchoReport: React.FC = () => {
         onKeyDown={handleFormKeyDown}
         onSubmit={e => e.preventDefault()}
       >
-        {/* Patient & Study Details Section (12-Column Structured Grid) */}
+        {/* Patient Details Section */}
         <section className={styles.section} aria-label="Patient Identification">
           <div className={styles.sectionHeader}>
             <span className={styles.sectionTitle}>
-              <UserCheck size={15} /> Patient &amp; Study Details
+              <UserCheck size={15} /> Patient & Study Details
             </span>
             <button
               type="button"
@@ -622,10 +622,9 @@ export const EchoReport: React.FC = () => {
             </button>
           </div>
 
-          <div className={styles.formGrid}>
-            {/* Row 1: Patient Name (4) + Pt. Code/UHID (3) + Age (1) + Sex (2) + Date (2) = 12 */}
-            <div className={`${styles.formGroup} ${styles.colSpan4}`}>
-              <label className={styles.stackedLabel}>Patient&apos;s Name</label>
+          <div className={styles.row}>
+            <div className={styles.fieldGroup} style={{ flex: '1.5 1 240px' }}>
+              <label className={`${styles.label} ${styles.labelRight}`}>Patient's Name :</label>
               <input
                 type="text"
                 name="patientName"
@@ -638,9 +637,9 @@ export const EchoReport: React.FC = () => {
               />
             </div>
 
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>Pt. Code (UHID)</label>
-              <div className={styles.uhidCompactRow}>
+            <div className={styles.fieldGroup} style={{ flex: '1 1 180px' }}>
+              <label className={`${styles.label} ${styles.labelRight}`}>Pt.Code :</label>
+              <div style={{ display: 'flex', gap: '6px', width: '100%' }}>
                 <input
                   type="text"
                   name="uhid"
@@ -652,7 +651,8 @@ export const EchoReport: React.FC = () => {
                 />
                 <button
                   type="button"
-                  className={styles.uhidSearchBtn}
+                  className={styles.btnSecondary}
+                  style={{ height: '36px', padding: '0 10px' }}
                   onClick={() => setIsPatientModalOpen(true)}
                   disabled={isFinalized}
                   title="Search patient"
@@ -662,50 +662,51 @@ export const EchoReport: React.FC = () => {
               </div>
             </div>
 
-            <div className={`${styles.formGroup} ${styles.colSpan1}`}>
-              <label className={styles.stackedLabel}>Age</label>
+            <div className={styles.fieldGroup}>
+              <label className={styles.label}>Age :</label>
               <input
                 type="text"
                 name="age"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
+                className={`${styles.input} ${styles.wSmall} ${isFinalized ? styles.inputLocked : ''}`}
                 value={formData.age}
                 onChange={e => handleInputChange('age', e.target.value)}
                 readOnly={isFinalized}
               />
             </div>
 
-            <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-              <label className={styles.stackedLabel}>Sex</label>
+            <div className={styles.fieldGroup}>
+              <label className={styles.label}>Sex :</label>
               <select
                 name="sex"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
+                className={`${styles.input} ${styles.wSmall} ${isFinalized ? styles.inputLocked : ''}`}
                 value={formData.sex}
                 onChange={e => handleInputChange('sex', e.target.value)}
                 disabled={isFinalized}
               >
-                <option value="">Select</option>
+                <option value=""></option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
                 <option value="Other">Other</option>
               </select>
             </div>
 
-            <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-              <label className={styles.stackedLabel}>Report Date</label>
+            <div className={styles.fieldGroup}>
+              <label className={styles.label}>Date :</label>
               <input
                 type="date"
                 name="reportDate"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
+                className={`${styles.input} ${styles.wMedium} ${isFinalized ? styles.inputLocked : ''}`}
                 value={formData.reportDate}
                 onChange={e => handleInputChange('reportDate', e.target.value)}
                 readOnly={isFinalized}
                 max="2099-12-31"
               />
             </div>
+          </div>
 
-            {/* Row 2: Referred By (5) + Indication (7) = 12 */}
-            <div className={`${styles.formGroup} ${styles.colSpan5}`}>
-              <label className={styles.stackedLabel}>Referred By</label>
+          <div className={styles.row}>
+            <div className={styles.fieldGroup} style={{ flex: '1.5 1 240px' }}>
+              <label className={`${styles.label} ${styles.labelRight}`}>Refered By :</label>
               <input
                 type="text"
                 name="referredBy"
@@ -717,8 +718,8 @@ export const EchoReport: React.FC = () => {
               />
             </div>
 
-            <div className={`${styles.formGroup} ${styles.colSpan7}`}>
-              <label className={styles.stackedLabel}>Indication</label>
+            <div className={styles.fieldGroup} style={{ flex: '2.5 1 300px' }}>
+              <label className={`${styles.label} ${styles.labelRight}`}>Indication :</label>
               <input
                 type="text"
                 name="c_o"
@@ -743,228 +744,244 @@ export const EchoReport: React.FC = () => {
             </span>
           </div>
 
-          <div className={styles.formGrid}>
-            {/* Row 1: Valves & Great Vessels */}
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>Mitral Valve</label>
-              <input
-                type="text"
-                name="mitralValve"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.mitralValve}
-                onChange={e => handleInputChange('mitralValve', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>Aortic Valve</label>
-              <input
-                type="text"
-                name="aorticValve"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.aorticValve}
-                onChange={e => handleInputChange('aorticValve', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>Tricuspid Valve</label>
-              <input
-                type="text"
-                name="tricuspidValve"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.tricuspidValve}
-                onChange={e => handleInputChange('tricuspidValve', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>Pulmonary Valve</label>
-              <input
-                type="text"
-                name="pulmonaryValve"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.pulmonaryValve}
-                onChange={e => handleInputChange('pulmonaryValve', e.target.value)}
-                readOnly={isFinalized}
-              />
+          <div className={styles.measurementGrid}>
+            {/* Column 1 */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>Mitral Valve :</label>
+                <input
+                  type="text"
+                  name="mitralValve"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.mitralValve}
+                  onChange={e => handleInputChange('mitralValve', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
+
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>Tricuspid Valve :</label>
+                <input
+                  type="text"
+                  name="tricuspidValve"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.tricuspidValve}
+                  onChange={e => handleInputChange('tricuspidValve', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
+
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>Aorta :</label>
+                <input
+                  type="text"
+                  name="aorta"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.aorta}
+                  onChange={e => handleInputChange('aorta', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
+
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>Left Ventricle :</label>
+                <input
+                  type="text"
+                  name="leftVentricle"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.leftVentricle}
+                  onChange={e => handleInputChange('leftVentricle', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
+
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>RWMA :</label>
+                <input
+                  type="text"
+                  name="rwma"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.rwma}
+                  onChange={e => handleInputChange('rwma', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
+
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>Right Ventricle :</label>
+                <input
+                  type="text"
+                  name="rightVentricle"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.rightVentricle}
+                  onChange={e => handleInputChange('rightVentricle', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
+
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>IVC :</label>
+                <input
+                  type="text"
+                  name="ivc"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.ivc}
+                  onChange={e => handleInputChange('ivc', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
             </div>
 
-            {/* Row 2: Chambers & Function */}
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>Aorta</label>
-              <input
-                type="text"
-                name="aorta"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.aorta}
-                onChange={e => handleInputChange('aorta', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>Left Atrium</label>
-              <input
-                type="text"
-                name="leftAtrium"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.leftAtrium}
-                onChange={e => handleInputChange('leftAtrium', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>Right Atrium</label>
-              <input
-                type="text"
-                name="rightAtrium"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.rightAtrium}
-                onChange={e => handleInputChange('rightAtrium', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>LVEF (%)</label>
-              <input
-                type="text"
-                name="lvef"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.lvef}
-                onChange={e => handleInputChange('lvef', e.target.value)}
-                placeholder="e.g. 55%"
-                readOnly={isFinalized}
-              />
-            </div>
+            {/* Column 2 */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>Aortic Valve :</label>
+                <input
+                  type="text"
+                  name="aorticValve"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.aorticValve}
+                  onChange={e => handleInputChange('aorticValve', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
 
-            {/* Row 3: Ventricles, RWMA, IVC, RVSP */}
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>Left Ventricle</label>
-              <input
-                type="text"
-                name="leftVentricle"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.leftVentricle}
-                onChange={e => handleInputChange('leftVentricle', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>Right Ventricle</label>
-              <input
-                type="text"
-                name="rightVentricle"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.rightVentricle}
-                onChange={e => handleInputChange('rightVentricle', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-              <label className={styles.stackedLabel}>RWMA</label>
-              <input
-                type="text"
-                name="rwma"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.rwma}
-                onChange={e => handleInputChange('rwma', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-              <label className={styles.stackedLabel}>IVC</label>
-              <input
-                type="text"
-                name="ivc"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.ivc}
-                onChange={e => handleInputChange('ivc', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-              <label className={styles.stackedLabel}>RVSP (mmHg)</label>
-              <input
-                type="text"
-                name="rvsp"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.rvsp}
-                onChange={e => handleInputChange('rvsp', e.target.value)}
-                placeholder="e.g. 28"
-                readOnly={isFinalized}
-              />
-            </div>
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>Pulmonary Valve :</label>
+                <div className={styles.complexRow}>
+                  <input
+                    type="text"
+                    name="pulmonaryValve"
+                    className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
+                    value={formData.pulmonaryValve}
+                    onChange={e => handleInputChange('pulmonaryValve', e.target.value)}
+                    readOnly={isFinalized}
+                  />
+                  <label className={styles.label} style={{ marginLeft: '8px' }}>LVEF :</label>
+                  <input
+                    type="text"
+                    name="lvef"
+                    className={`${styles.input} ${styles.wSmall} ${isFinalized ? styles.inputLocked : ''}`}
+                    value={formData.lvef}
+                    onChange={e => handleInputChange('lvef', e.target.value)}
+                    placeholder="e.g. 55"
+                    readOnly={isFinalized}
+                  />
+                  <span className={styles.unit}>%</span>
+                </div>
+              </div>
 
-            {/* Row 4: Septum & Dimensions */}
-            <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-              <label className={styles.stackedLabel}>IVS</label>
-              <input
-                type="text"
-                name="ivs"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.ivs}
-                onChange={e => handleInputChange('ivs', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-              <label className={styles.stackedLabel}>Septum (mm)</label>
-              <input
-                type="text"
-                name="septum"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.septum}
-                onChange={e => handleInputChange('septum', e.target.value)}
-                placeholder="e.g. 10"
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-              <label className={styles.stackedLabel}>LVIDd (mm)</label>
-              <input
-                type="text"
-                name="lvidd"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.lvidd}
-                onChange={e => handleInputChange('lvidd', e.target.value)}
-                placeholder="e.g. 44"
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-              <label className={styles.stackedLabel}>IAS</label>
-              <input
-                type="text"
-                name="ias"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.ias}
-                onChange={e => handleInputChange('ias', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-              <label className={styles.stackedLabel}>P.Wall (mm)</label>
-              <input
-                type="text"
-                name="pWall"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.pWall}
-                onChange={e => handleInputChange('pWall', e.target.value)}
-                placeholder="e.g. 10"
-                readOnly={isFinalized}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-              <label className={styles.stackedLabel}>LVIDs (mm)</label>
-              <input
-                type="text"
-                name="lvids"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.lvids}
-                onChange={e => handleInputChange('lvids', e.target.value)}
-                placeholder="e.g. 28"
-                readOnly={isFinalized}
-              />
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>Left Atrium :</label>
+                <input
+                  type="text"
+                  name="leftAtrium"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.leftAtrium}
+                  onChange={e => handleInputChange('leftAtrium', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
+
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>Right Atrium :</label>
+                <input
+                  type="text"
+                  name="rightAtrium"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.rightAtrium}
+                  onChange={e => handleInputChange('rightAtrium', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
+
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>RVSP :</label>
+                <div className={styles.complexRow}>
+                  <input
+                    type="text"
+                    name="rvsp"
+                    className={`${styles.input} ${styles.wMedium} ${isFinalized ? styles.inputLocked : ''}`}
+                    value={formData.rvsp}
+                    onChange={e => handleInputChange('rvsp', e.target.value)}
+                    placeholder="e.g. 28"
+                    readOnly={isFinalized}
+                  />
+                  <span className={styles.unit}>mmHg</span>
+                </div>
+              </div>
+
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>IVS :</label>
+                <div className={styles.complexRow}>
+                  <input
+                    type="text"
+                    name="ivs"
+                    className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
+                    value={formData.ivs}
+                    onChange={e => handleInputChange('ivs', e.target.value)}
+                    readOnly={isFinalized}
+                  />
+                  <label className={styles.label} style={{ width: '50px', textAlign: 'right' }}>Septum :</label>
+                  <input
+                    type="text"
+                    name="septum"
+                    className={`${styles.input} ${styles.wSmall} ${isFinalized ? styles.inputLocked : ''}`}
+                    value={formData.septum}
+                    onChange={e => handleInputChange('septum', e.target.value)}
+                    placeholder="e.g. 10"
+                    readOnly={isFinalized}
+                  />
+                  <span className={styles.unit}>mm</span>
+                  <label className={styles.label} style={{ marginLeft: '6px' }}>LVIDd :</label>
+                  <input
+                    type="text"
+                    name="lvidd"
+                    className={`${styles.input} ${styles.wMedium} ${isFinalized ? styles.inputLocked : ''}`}
+                    value={formData.lvidd}
+                    onChange={e => handleInputChange('lvidd', e.target.value)}
+                    placeholder="e.g. 44"
+                    readOnly={isFinalized}
+                  />
+                  <span className={styles.unit}>mm</span>
+                </div>
+              </div>
+
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>IAS :</label>
+                <div className={styles.complexRow}>
+                  <input
+                    type="text"
+                    name="ias"
+                    className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
+                    value={formData.ias}
+                    onChange={e => handleInputChange('ias', e.target.value)}
+                    readOnly={isFinalized}
+                  />
+                  <label className={styles.label} style={{ width: '50px', textAlign: 'right' }}>P.Wall :</label>
+                  <input
+                    type="text"
+                    name="pWall"
+                    className={`${styles.input} ${styles.wSmall} ${isFinalized ? styles.inputLocked : ''}`}
+                    value={formData.pWall}
+                    onChange={e => handleInputChange('pWall', e.target.value)}
+                    placeholder="e.g. 10"
+                    readOnly={isFinalized}
+                  />
+                  <span className={styles.unit}>mm</span>
+                  <label className={styles.label} style={{ marginLeft: '6px' }}>LVIDs :</label>
+                  <input
+                    type="text"
+                    name="lvids"
+                    className={`${styles.input} ${styles.wMedium} ${isFinalized ? styles.inputLocked : ''}`}
+                    value={formData.lvids}
+                    onChange={e => handleInputChange('lvids', e.target.value)}
+                    placeholder="e.g. 28"
+                    readOnly={isFinalized}
+                  />
+                  <span className={styles.unit}>mm</span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -985,105 +1002,116 @@ export const EchoReport: React.FC = () => {
             </button>
           </div>
 
-          <div className={styles.formGrid}>
-            {/* Row 1: Pericardium (6) + LV Compliance (3) + TVI (3) = 12 */}
-            <div className={`${styles.formGroup} ${styles.colSpan6}`}>
-              <label className={styles.stackedLabel}>Pericardium</label>
-              <input
-                type="text"
-                name="pericardium"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.pericardium}
-                onChange={e => handleInputChange('pericardium', e.target.value)}
-                placeholder="e.g. Normal, no pericardial effusion"
-                readOnly={isFinalized}
-              />
+          <div className={styles.splitSection}>
+            {/* Left Side: Pericardium, Doppler Study, Conclusion */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div className={styles.measurementSubGrid}>
+                <label className={`${styles.label} ${styles.labelRight}`}>Pericardium :</label>
+                <input
+                  type="text"
+                  name="pericardium"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.pericardium}
+                  onChange={e => handleInputChange('pericardium', e.target.value)}
+                  placeholder="e.g. Normal, no pericardial effusion"
+                  readOnly={isFinalized}
+                />
+              </div>
+
+              <div className={styles.measurementSubGrid} style={{ alignItems: 'flex-start' }}>
+                <label className={`${styles.label} ${styles.labelRight}`} style={{ marginTop: '8px' }}>
+                  Doppler Study :
+                </label>
+                <textarea
+                  name="dopplerStudy"
+                  className={`${styles.textarea} ${isFinalized ? styles.inputLocked : ''}`}
+                  style={{ height: '80px' }}
+                  value={formData.dopplerStudy}
+                  onChange={e => handleInputChange('dopplerStudy', e.target.value)}
+                  placeholder="Valvular flow velocities, gradients, diastolic filling pattern..."
+                  readOnly={isFinalized}
+                />
+              </div>
+
+              <div className={styles.measurementSubGrid} style={{ alignItems: 'flex-start' }}>
+                <label className={`${styles.label} ${styles.labelRight}`} style={{ marginTop: '8px' }}>
+                  Conclusion :
+                </label>
+                <textarea
+                  name="conclusion"
+                  className={`${styles.textarea} ${isFinalized ? styles.inputLocked : ''}`}
+                  style={{ height: '80px' }}
+                  value={formData.conclusion}
+                  onChange={e => handleInputChange('conclusion', e.target.value)}
+                  placeholder="Clinical impression and summary..."
+                  readOnly={isFinalized}
+                />
+              </div>
             </div>
 
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>LV Compliance</label>
-              <input
-                type="text"
-                name="lvCompliance"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.lvCompliance}
-                onChange={e => handleInputChange('lvCompliance', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
+            {/* Right Side: Compliance, TVI, Arch, Consultant Doctor */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div className={styles.measurementSubGrid} style={{ gridTemplateColumns: '170px 1fr' }}>
+                <label className={`${styles.label} ${styles.labelRight}`}>LV. Compliance :</label>
+                <input
+                  type="text"
+                  name="lvCompliance"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.lvCompliance}
+                  onChange={e => handleInputChange('lvCompliance', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
 
-            <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-              <label className={styles.stackedLabel}>TVI</label>
-              <input
-                type="text"
-                name="tvi"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.tvi}
-                onChange={e => handleInputChange('tvi', e.target.value)}
-                placeholder="Time Velocity Integral"
-                readOnly={isFinalized}
-              />
-            </div>
+              <div className={styles.measurementSubGrid} style={{ gridTemplateColumns: '170px 1fr' }}>
+                <label className={`${styles.label} ${styles.labelRight}`}>TVI :</label>
+                <input
+                  type="text"
+                  name="tvi"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.tvi}
+                  onChange={e => handleInputChange('tvi', e.target.value)}
+                  placeholder="Time Velocity Integral"
+                  readOnly={isFinalized}
+                />
+              </div>
 
-            {/* Row 2: Doppler Study (6) + Conclusion (6) = 12 */}
-            <div className={`${styles.formGroup} ${styles.colSpan6}`}>
-              <label className={styles.stackedLabel}>Doppler Study</label>
-              <textarea
-                name="dopplerStudy"
-                className={`${styles.textarea} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                style={{ minHeight: '96px' }}
-                value={formData.dopplerStudy}
-                onChange={e => handleInputChange('dopplerStudy', e.target.value)}
-                placeholder="Valvular flow velocities, gradients, diastolic filling pattern..."
-                readOnly={isFinalized}
-              />
-            </div>
+              <div className={styles.measurementSubGrid} style={{ gridTemplateColumns: '170px 1fr' }}>
+                <label className={`${styles.label} ${styles.labelRight}`}>
+                  Left Aortic arch / PDA /<br />Coarctation :
+                </label>
+                <input
+                  type="text"
+                  name="leftAorticArchPdaCoarctation"
+                  className={`${styles.input} ${isFinalized ? styles.inputLocked : ''}`}
+                  value={formData.leftAorticArchPdaCoarctation}
+                  onChange={e => handleInputChange('leftAorticArchPdaCoarctation', e.target.value)}
+                  readOnly={isFinalized}
+                />
+              </div>
 
-            <div className={`${styles.formGroup} ${styles.colSpan6}`}>
-              <label className={styles.stackedLabel}>Conclusion</label>
-              <textarea
-                name="conclusion"
-                className={`${styles.textarea} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                style={{ minHeight: '96px' }}
-                value={formData.conclusion}
-                onChange={e => handleInputChange('conclusion', e.target.value)}
-                placeholder="Clinical impression and summary..."
-                readOnly={isFinalized}
-              />
-            </div>
-
-            {/* Row 3: Left Aortic Arch / PDA / Coarctation (6) + Consultant Dr. (6) = 12 */}
-            <div className={`${styles.formGroup} ${styles.colSpan6}`}>
-              <label className={styles.stackedLabel}>Left Aortic Arch / PDA / Coarctation</label>
-              <input
-                type="text"
-                name="leftAorticArchPdaCoarctation"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.leftAorticArchPdaCoarctation}
-                onChange={e => handleInputChange('leftAorticArchPdaCoarctation', e.target.value)}
-                readOnly={isFinalized}
-              />
-            </div>
-
-            <div className={`${styles.formGroup} ${styles.colSpan6}`}>
-              <label className={styles.stackedLabel}>Consultant Dr.</label>
-              <input
-                type="text"
-                name="consultantDr"
-                className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
-                value={formData.consultantDr}
-                onChange={e => handleInputChange('consultantDr', e.target.value)}
-                placeholder="Doctor Name"
-                readOnly={isFinalized}
-                list="echo-doctors-list"
-              />
-              <datalist id="echo-doctors-list">
-                {doctors.map(d => (
-                  <option key={d.id} value={`${d.title} ${d.drName}`}>
-                    {d.speciality ? `(${d.speciality})` : ''}
-                  </option>
-                ))}
-              </datalist>
+              <div className={styles.measurementSubGrid} style={{ gridTemplateColumns: '170px 1fr' }}>
+                <label className={`${styles.label} ${styles.labelRight}`}>Consultant Dr. :</label>
+                <div style={{ display: 'flex', gap: '6px', width: '100%' }}>
+                  <input
+                    type="text"
+                    name="consultantDr"
+                    className={`${styles.input} ${styles.wFull} ${isFinalized ? styles.inputLocked : ''}`}
+                    value={formData.consultantDr}
+                    onChange={e => handleInputChange('consultantDr', e.target.value)}
+                    placeholder="Doctor Name"
+                    readOnly={isFinalized}
+                    list="echo-doctors-list"
+                  />
+                  <datalist id="echo-doctors-list">
+                    {doctors.map(d => (
+                      <option key={d.id} value={`${d.title} ${d.drName}`}>
+                        {d.speciality ? `(${d.speciality})` : ''}
+                      </option>
+                    ))}
+                  </datalist>
+                </div>
+              </div>
             </div>
           </div>
         </section>
