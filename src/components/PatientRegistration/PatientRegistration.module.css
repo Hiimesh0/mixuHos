@@ -2052,17 +2052,17 @@
 }
 
 /* ============================================================================
-   Echo Report Box Arrangement Pattern (Horizontal Label : Input, Flex Rows)
+   Echo Report Box Arrangement Pattern (Larger Fonts & Comfortable Inputs)
    ============================================================================ */
 .echoSection {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 16px 20px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .echoSectionHeader {
@@ -2070,38 +2070,37 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 8px;
+  padding-bottom: 10px;
   margin-bottom: 4px;
 }
 
 .echoSectionTitle {
-  font-size: 13px;
+  font-size: 20px;
   font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: var(--text-main);
+  letter-spacing: 0.01em;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
 }
 
 .echoRow {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
   flex-wrap: wrap;
 }
 
 .echoFieldGroup {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
 .echoLabel {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--text-muted);
   white-space: nowrap;
@@ -2110,13 +2109,13 @@
 
 .echoInput,
 .echoSelect {
-  height: 36px;
-  padding: 0 10px;
+  height: 46px;
+  padding: 0 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 7px;
   background-color: var(--surface);
   color: var(--text-main);
-  font-size: 13px;
+  font-size: 15px;
   outline: none;
   transition: all 0.15s ease-in-out;
   box-sizing: border-box;
@@ -2124,10 +2123,14 @@
   min-width: 0;
 }
 
+.echoSelect option {
+  font-size: 15px;
+}
+
 .echoInput:focus,
 .echoSelect:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.15);
+  box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.16);
 }
 
 .echoInput:disabled,
@@ -2137,12 +2140,37 @@
   cursor: not-allowed;
 }
 
+.pageContainer .btn,
+.barcodeLookupBtn,
+.barcodeScanBtn,
+.allHistoryNavBtn {
+  min-height: 42px;
+  font-size: 15px;
+  padding: 0 16px;
+  border-radius: 7px;
+}
+
+.autoSmsInlineBox {
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-size: 14.5px;
+}
+
+.autoSmsInlineBox input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+}
+
 @media (max-width: 768px) {
   .echoSection {
-    padding: 14px 14px;
+    padding: 16px 14px;
+  }
+  .echoSectionTitle {
+    font-size: 18px;
   }
   .echoRow {
-    gap: 10px;
+    gap: 12px;
   }
   .echoFieldGroup {
     flex: 1 1 100% !important;
