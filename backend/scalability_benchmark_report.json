@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-28 14:18:01",
+  "timestamp": "2026-11-28 17:09:01",
   "scales_tested": [
     1000,
     10000,
@@ -24,95 +24,95 @@
       "record_count": 1000,
       "json_payload_size_mb": 0.27,
       "ram_consumption_mb": 0.75,
-      "json_serialize_write_ms": 38.81,
-      "json_parse_read_ms": 25.65,
+      "json_serialize_write_ms": 33.24,
+      "json_parse_read_ms": 24.62,
       "linear_scan_lookup": {
-        "mean_ms": 0.051,
-        "p95_ms": 0.24,
-        "p99_ms": 0.248
+        "mean_ms": 0.062,
+        "p95_ms": 0.089,
+        "p99_ms": 0.09
       },
       "hash_indexed_lookup": {
         "mean_ms": 0.00051,
         "p95_ms": 0.0006,
-        "p99_ms": 0.0047
+        "p99_ms": 0.0044
       },
-      "multi_column_filter_ms": 0.63,
+      "multi_column_filter_ms": 0.46,
       "json_flat_file_concurrency_verdict": "EXCELLENT"
     },
     {
       "record_count": 10000,
       "json_payload_size_mb": 2.69,
       "ram_consumption_mb": 7.5,
-      "json_serialize_write_ms": 493.37,
-      "json_parse_read_ms": 232.34,
+      "json_serialize_write_ms": 481.18,
+      "json_parse_read_ms": 221.75,
       "linear_scan_lookup": {
-        "mean_ms": 0.902,
-        "p95_ms": 1.98,
-        "p99_ms": 1.981
+        "mean_ms": 0.579,
+        "p95_ms": 1.804,
+        "p99_ms": 1.861
       },
       "hash_indexed_lookup": {
-        "mean_ms": 0.00047,
-        "p95_ms": 0.0005,
-        "p99_ms": 0.0036
+        "mean_ms": 0.00021,
+        "p95_ms": 0.0002,
+        "p99_ms": 0.0013
       },
-      "multi_column_filter_ms": 6.41,
+      "multi_column_filter_ms": 16.52,
       "json_flat_file_concurrency_verdict": "EXCELLENT"
     },
     {
       "record_count": 50000,
       "json_payload_size_mb": 13.52,
       "ram_consumption_mb": 37.64,
-      "json_serialize_write_ms": 6084.65,
-      "json_parse_read_ms": 2881.05,
+      "json_serialize_write_ms": 2907.7,
+      "json_parse_read_ms": 1333.22,
       "linear_scan_lookup": {
-        "mean_ms": 6.694,
-        "p95_ms": 8.592,
-        "p99_ms": 8.592
+        "mean_ms": 2.564,
+        "p95_ms": 4.895,
+        "p99_ms": 4.925
       },
       "hash_indexed_lookup": {
-        "mean_ms": 0.00387,
-        "p95_ms": 0.0053,
-        "p99_ms": 0.0253
+        "mean_ms": 0.00133,
+        "p95_ms": 0.00139,
+        "p99_ms": 0.0088
       },
-      "multi_column_filter_ms": 223.26,
+      "multi_column_filter_ms": 108.77,
       "json_flat_file_concurrency_verdict": "ACCEPTABLE (With In-Memory Caching)"
     },
     {
       "record_count": 100000,
       "json_payload_size_mb": 27.06,
       "ram_consumption_mb": 75.22,
-      "json_serialize_write_ms": 12423.63,
-      "json_parse_read_ms": 5113.28,
+      "json_serialize_write_ms": 5149.45,
+      "json_parse_read_ms": 2599.8,
       "linear_scan_lookup": {
-        "mean_ms": 14.913,
-        "p95_ms": 19.088,
-        "p99_ms": 19.088
+        "mean_ms": 5.566,
+        "p95_ms": 7.908,
+        "p99_ms": 7.908
       },
       "hash_indexed_lookup": {
-        "mean_ms": 0.00291,
-        "p95_ms": 0.0043,
-        "p99_ms": 0.0637
+        "mean_ms": 0.00099,
+        "p95_ms": 0.001,
+        "p99_ms": 0.0068
       },
-      "multi_column_filter_ms": 430.22,
+      "multi_column_filter_ms": 220.17,
       "json_flat_file_concurrency_verdict": "BOTTLENECK DETECTED - Relational DB (PostgreSQL) Migration Recommended"
     },
     {
       "record_count": 200000,
       "json_payload_size_mb": 54.34,
       "ram_consumption_mb": 150.68,
-      "json_serialize_write_ms": 24406.75,
-      "json_parse_read_ms": 12166.38,
+      "json_serialize_write_ms": 10817.74,
+      "json_parse_read_ms": 5287.92,
       "linear_scan_lookup": {
-        "mean_ms": 29.444,
-        "p95_ms": 34.53,
-        "p99_ms": 34.53
+        "mean_ms": 14.296,
+        "p95_ms": 18.351,
+        "p99_ms": 18.351
       },
       "hash_indexed_lookup": {
-        "mean_ms": 0.0029,
-        "p95_ms": 0.003,
-        "p99_ms": 0.0141
+        "mean_ms": 0.00106,
+        "p95_ms": 0.00159,
+        "p99_ms": 0.0064
       },
-      "multi_column_filter_ms": 872.42,
+      "multi_column_filter_ms": 464.9,
       "json_flat_file_concurrency_verdict": "BOTTLENECK DETECTED - Relational DB (PostgreSQL) Migration Recommended"
     }
   ],
@@ -120,47 +120,47 @@
     {
       "concurrent_counters": 1,
       "total_transactions": 10,
-      "total_time_sec": 0.04,
-      "throughput_tx_per_sec": 250.7,
-      "mean_latency_ms": 2.48,
-      "p95_latency_ms": 3.42,
+      "total_time_sec": 0.029,
+      "throughput_tx_per_sec": 348.9,
+      "mean_latency_ms": 2.46,
+      "p95_latency_ms": 2.59,
       "mean_lock_wait_ms": 0.0
     },
     {
       "concurrent_counters": 5,
       "total_transactions": 50,
-      "total_time_sec": 0.143,
-      "throughput_tx_per_sec": 348.7,
-      "mean_latency_ms": 12.82,
-      "p95_latency_ms": 14.48,
-      "mean_lock_wait_ms": 10.33
+      "total_time_sec": 0.131,
+      "throughput_tx_per_sec": 380.4,
+      "mean_latency_ms": 12.11,
+      "p95_latency_ms": 13.26,
+      "mean_lock_wait_ms": 9.65
     },
     {
       "concurrent_counters": 10,
       "total_transactions": 100,
-      "total_time_sec": 0.269,
-      "throughput_tx_per_sec": 372.3,
-      "mean_latency_ms": 24.68,
-      "p95_latency_ms": 27.24,
-      "mean_lock_wait_ms": 22.26
+      "total_time_sec": 0.267,
+      "throughput_tx_per_sec": 375.2,
+      "mean_latency_ms": 25.02,
+      "p95_latency_ms": 26.93,
+      "mean_lock_wait_ms": 22.53
     },
     {
       "concurrent_counters": 25,
       "total_transactions": 250,
-      "total_time_sec": 0.684,
-      "throughput_tx_per_sec": 365.7,
-      "mean_latency_ms": 63.29,
-      "p95_latency_ms": 68.78,
-      "mean_lock_wait_ms": 60.85
+      "total_time_sec": 0.637,
+      "throughput_tx_per_sec": 392.3,
+      "mean_latency_ms": 59.8,
+      "p95_latency_ms": 65.35,
+      "mean_lock_wait_ms": 57.43
     },
     {
       "concurrent_counters": 50,
       "total_transactions": 500,
-      "total_time_sec": 1.386,
-      "throughput_tx_per_sec": 360.6,
-      "mean_latency_ms": 128.55,
-      "p95_latency_ms": 142.85,
-      "mean_lock_wait_ms": 126.1
+      "total_time_sec": 1.362,
+      "throughput_tx_per_sec": 367.1,
+      "mean_latency_ms": 126.95,
+      "p95_latency_ms": 140.02,
+      "mean_lock_wait_ms": 124.49
     }
   ]
 }

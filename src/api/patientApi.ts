@@ -240,6 +240,10 @@ export const patientApi = {
     category?: string;
     doctor?: string;
     city?: string;
+    registered_date?: string;
+    has_reports?: boolean;
+    report_type?: string;
+    include_reports?: boolean;
   }): Promise<PatientListResponse> {
     const query = new URLSearchParams();
     if (params?.search) query.append('search', params.search);
@@ -247,6 +251,10 @@ export const patientApi = {
     if (params?.category && params.category !== 'All') query.append('category', params.category);
     if (params?.doctor && params.doctor !== 'All') query.append('doctor', params.doctor);
     if (params?.city && params.city !== 'All') query.append('city', params.city);
+    if (params?.registered_date) query.append('registered_date', params.registered_date);
+    if (params?.has_reports !== undefined) query.append('has_reports', String(params.has_reports));
+    if (params?.report_type && params.report_type !== 'all') query.append('report_type', params.report_type);
+    if (params?.include_reports) query.append('include_reports', 'true');
 
     try {
       const url = `${API_BASE_URL}/patients/${query.toString() ? `?${query.toString()}` : ''}`;
@@ -290,6 +298,7 @@ export const patientApi = {
         p.mobile.includes(q) ||
         p.email.toLowerCase().includes(q) ||
         p.hospitalDoctor.toLowerCase().includes(q) ||
+        (p.referenceBy || p.ref_by || '').toLowerCase().includes(q) ||
         p.city.toLowerCase().includes(q)
       );
     }

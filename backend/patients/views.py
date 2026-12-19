@@ -1,8 +1,90 @@
+from datetime import datetime, timezone, timedelta
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .storage import storage, StorageError
 from .serializers import PatientSerializer
+
+IST_TZ = timezone(timedelta(hours=5, minutes=30))
+
+
+def _to_ist_date_str(iso_str: str) -> str:
+    """Convert an ISO timestamp or YYYY-MM-DD string to YYYY-MM-DD in Asia/Kolkata (IST)."""
+    if not iso_str:
+        return ""
+    s = str(iso_str).strip()
+    if len(s) == 10 and s[4] == "-" and s[7] == "-":
+        return s
+    try:
+        normalized = s.replace("Z", "+00:00")
+        dt = datetime.fromisoformat(normalized)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=IST_TZ)
+        return dt.astimezone(IST_TZ).strftime("%Y-%m-%d")
+    except Exception:
+        return s[:10]
+
+
+def _collect_patient_reports_index():
+    """
+    Aggregate actual hospital reports linked to patient UHIDs from backend repositories:
+    - 2D Echo Reports (echo_reports.json)
+    - Lab / Diagnostic Investigations (investigations.json)
+    - Discharge Summaries (discharges.json)
+    - Certificates (certificates.json)
+    """
+    from . import repositories
+
+    index = {}
+
+    def _ensure_bucket(uhid_val: str):
+        key = str(uhid_val or "").strip().upper()
+        if not key:
+            return None
+        if key not in index:
+            index[key] = {
+                "echo": [],
+                "investigation": [],
+                "discharge": [],
+                "certificate": [],
+            }
+        return index[key]
+
+    try:
+        echo_store = globals().get("echo_report_storage")
+        if echo_store is not None:
+            for rep in echo_store.get_all():
+                bucket = _ensure_bucket(rep.get("uhid"))
+                if bucket is not None:
+                    bucket["echo"].append(rep)
+    except Exception:
+        pass
+
+    try:
+        for inv in repositories.investigation_repo.get_all(active_only=False):
+            bucket = _ensure_bucket(inv.get("uhid") or inv.get("patient_id"))
+            if bucket is not None:
+                bucket["investigation"].append(inv)
+    except Exception:
+        pass
+
+    try:
+        for dis in repositories.discharge_repo.get_all(active_only=False):
+            bucket = _ensure_bucket(dis.get("uhid") or dis.get("patient_id"))
+            if bucket is not None:
+                bucket["discharge"].append(dis)
+    except Exception:
+        pass
+
+    try:
+        for cert in repositories.certificate_repo.get_all(active_only=False):
+            bucket = _ensure_bucket(cert.get("uhid") or cert.get("patient_id"))
+            if bucket is not None:
+                bucket["certificate"].append(cert)
+    except Exception:
+        pass
+
+    return index
 
 
 class PatientListCreateView(APIView):
@@ -18,6 +100,10 @@ class PatientListCreateView(APIView):
             category = request.query_params.get("category", None)
             doctor = request.query_params.get("doctor", None)
             city = request.query_params.get("city", None)
+            registered_date = request.query_params.get("registered_date", None)
+            has_reports = request.query_params.get("has_reports", None)
+            report_type = request.query_params.get("report_type", None)
+            include_reports = request.query_params.get("include_reports", "false").lower() in ("true", "1")
 
             patients = storage.get_all(
                 search=search,
@@ -26,6 +112,53 @@ class PatientListCreateView(APIView):
                 doctor=doctor,
                 city=city,
             )
+
+            if registered_date:
+                target_date = registered_date.strip()[:10]
+                patients = [
+                    p for p in patients
+                    if _to_ist_date_str(p.get("createdAt") or "") == target_date
+                ]
+
+            if has_reports is not None or (report_type and report_type.lower() not in ("all", "")) or include_reports:
+                reports_index = _collect_patient_reports_index()
+
+                def _summary_for(p):
+                    key = str(p.get("uhid") or p.get("id") or "").strip().upper()
+                    bucket = reports_index.get(key) or {"echo": [], "investigation": [], "discharge": [], "certificate": []}
+                    counts = {
+                        "echo": len(bucket["echo"]),
+                        "investigation": len(bucket["investigation"]),
+                        "discharge": len(bucket["discharge"]),
+                        "certificate": len(bucket["certificate"]),
+                    }
+                    counts["total"] = counts["echo"] + counts["investigation"] + counts["discharge"] + counts["certificate"]
+                    return counts
+
+                if report_type and report_type.lower() not in ("all", ""):
+                    rt = report_type.lower()
+                    if rt == "with_reports":
+                        patients = [p for p in patients if _summary_for(p)["total"] > 0]
+                    elif rt == "without_reports":
+                        patients = [p for p in patients if _summary_for(p)["total"] == 0]
+                    elif rt in ("echo", "investigation", "discharge", "certificate"):
+                        patients = [p for p in patients if _summary_for(p)[rt] > 0]
+
+                if has_reports is not None:
+                    want_reports = has_reports.lower() in ("true", "1", "yes")
+                    patients = [
+                        p for p in patients
+                        if (_summary_for(p)["total"] > 0) == want_reports
+                    ]
+
+                if include_reports:
+                    enriched = []
+                    for p in patients:
+                        copy_p = dict(p)
+                        copy_p["reportSummary"] = _summary_for(p)
+                        enriched.append(copy_p)
+                    patients = enriched
+
             return Response(
                 {
                     "success": True,
@@ -138,6 +271,122 @@ class PatientDetailView(APIView):
                 )
             return Response(
                 {"success": True, "message": f"Patient '{patient_id}' deleted successfully."},
+                status=status.HTTP_200_OK,
+            )
+        except StorageError as exc:
+            return Response(
+                {"success": False, "error": str(exc)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
+class PatientReportsSummaryView(APIView):
+    """
+    GET /api/patients/reports-summary/ - Return report counts per patient UHID
+    """
+
+    def get(self, request):
+        reports_index = _collect_patient_reports_index()
+        summary = {}
+        for uhid_key, bucket in reports_index.items():
+            echo_c = len(bucket["echo"])
+            inv_c = len(bucket["investigation"])
+            dis_c = len(bucket["discharge"])
+            cert_c = len(bucket["certificate"])
+            summary[uhid_key] = {
+                "echo": echo_c,
+                "investigation": inv_c,
+                "discharge": dis_c,
+                "certificate": cert_c,
+                "total": echo_c + inv_c + dis_c + cert_c,
+            }
+        return Response({"success": True, "summary": summary}, status=status.HTTP_200_OK)
+
+
+class PatientReportsView(APIView):
+    """
+    GET /api/patients/<patient_id>/reports/ - Retrieve all actual linked reports for a patient
+    """
+
+    def get(self, request, patient_id):
+        try:
+            patient = storage.get_by_id(patient_id)
+            if not patient:
+                return Response(
+                    {"success": False, "error": f"Patient '{patient_id}' not found."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            uhid_key = str(patient.get("uhid") or patient.get("id") or patient_id).strip().upper()
+            reports_index = _collect_patient_reports_index()
+            bucket = reports_index.get(uhid_key) or {"echo": [], "investigation": [], "discharge": [], "certificate": []}
+
+            items = []
+            for rep in bucket["echo"]:
+                items.append({
+                    "id": rep.get("id"),
+                    "category": "echo",
+                    "report_type": "2D Echo Report",
+                    "report_name": f"2D Echocardiography ({rep.get('id')})",
+                    "date": rep.get("reportDate") or (rep.get("createdAt") or "")[:10],
+                    "status": rep.get("status") or "Draft",
+                    "doctor": rep.get("consultantDr") or rep.get("referredBy") or "",
+                    "summary": rep.get("c_o") or rep.get("conclusion") or "",
+                    "raw": rep,
+                })
+            for inv in bucket["investigation"]:
+                items.append({
+                    "id": inv.get("id") or inv.get("order_no"),
+                    "category": "investigation",
+                    "report_type": f"Investigation ({inv.get('category') or 'Lab'})",
+                    "report_name": inv.get("test_name") or inv.get("order_no") or "Lab Investigation",
+                    "date": inv.get("order_date") or (inv.get("created_at") or "")[:10],
+                    "status": inv.get("sample_status") or inv.get("status") or "Pending",
+                    "doctor": inv.get("doctor_name") or inv.get("ordering_doctor") or "",
+                    "summary": inv.get("impression") or f"{len(inv.get('results') or [])} parameters",
+                    "raw": inv,
+                })
+            for dis in bucket["discharge"]:
+                items.append({
+                    "id": dis.get("id") or dis.get("discharge_no"),
+                    "category": "discharge",
+                    "report_type": "Discharge Summary",
+                    "report_name": f"Discharge Card ({dis.get('discharge_no') or dis.get('id')})",
+                    "date": dis.get("discharge_date") or (dis.get("created_at") or "")[:10],
+                    "status": dis.get("condition_on_discharge") or "Discharged",
+                    "doctor": dis.get("discharging_doctor_name") or "",
+                    "summary": dis.get("final_diagnosis") or "",
+                    "raw": dis,
+                })
+            for cert in bucket["certificate"]:
+                c_type = cert.get("certificate_type") or cert.get("cert_type") or "Medical Certificate"
+                items.append({
+                    "id": cert.get("id") or cert.get("certificate_no"),
+                    "category": "certificate",
+                    "report_type": "Certificate",
+                    "report_name": f"{c_type} ({cert.get('certificate_no') or cert.get('id')})",
+                    "date": cert.get("issue_date") or (cert.get("created_at") or "")[:10],
+                    "status": "Issued",
+                    "doctor": cert.get("issuing_doctor") or cert.get("doctor_name") or "",
+                    "summary": cert.get("diagnosis") or (cert.get("details") or {}).get("disease_name") or "",
+                    "raw": cert,
+                })
+
+            items.sort(key=lambda x: str(x.get("date") or ""), reverse=True)
+
+            return Response(
+                {
+                    "success": True,
+                    "uhid": uhid_key,
+                    "count": len(items),
+                    "counts": {
+                        "echo": len(bucket["echo"]),
+                        "investigation": len(bucket["investigation"]),
+                        "discharge": len(bucket["discharge"]),
+                        "certificate": len(bucket["certificate"]),
+                    },
+                    "reports": items,
+                },
                 status=status.HTTP_200_OK,
             )
         except StorageError as exc:

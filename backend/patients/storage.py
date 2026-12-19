@@ -131,6 +131,7 @@ class PatientJSONStorage:
                     or q in (p.get("email") or "").lower()
                     or q in (p.get("city") or "").lower()
                     or q in (p.get("hospitalDoctor") or "").lower()
+                    or q in (p.get("referenceBy") or p.get("ref_by") or "").lower()
                 )
             ]
 
@@ -187,9 +188,11 @@ class PatientJSONStorage:
                 "birthDate": patient_data.get("birthDate", ""),
                 "age": str(patient_data.get("age", "")).strip(),
                 "ageUnit": patient_data.get("ageUnit", "Years"),
+                "ageMonths": str(patient_data.get("ageMonths", "")).strip(),
+                "ageDays": str(patient_data.get("ageDays", "")).strip(),
                 "sex": patient_data.get("sex", "Male"),
                 "hospitalDoctor": patient_data.get("hospitalDoctor", "").strip(),
-                "referenceBy": patient_data.get("referenceBy", "").strip(),
+                "referenceBy": str(patient_data.get("referenceBy") or patient_data.get("ref_by") or "").strip(),
                 "religion": patient_data.get("religion", "Hindu"),
                 "maritalStatus": patient_data.get("maritalStatus", ""),
                 "weight": str(patient_data.get("weight", "")).strip(),

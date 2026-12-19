@@ -5,9 +5,7 @@ import {
   AlertCircle,
   X,
   Search,
-  ListPlus,
   RotateCcw,
-  ArrowLeft,
   Save,
   Edit2,
   Printer,
@@ -24,12 +22,12 @@ import {
   UserPlus,
   UserCheck,
   Users,
-  Activity,
   Clock,
   History,
-  Upload
+  Calendar,
+  ExternalLink
 } from 'lucide-react';
-import { patientApi } from '../../api/patientApi';
+import { patientApi, getPatientFullName } from '../../api/patientApi';
 import { doctorApi } from '../../api/masterApi';
 import type { PatientRecord, PatientFormData, PatientBillRecord, ChargeItem } from '../../api/patientApi';
 import { useAutoDismissNotification } from '../../hooks/useAutoDismissNotification';
@@ -37,7 +35,19 @@ import { useFormKeyboardNavigation } from '../../hooks/useFormKeyboardNavigation
 import { openPatientStickerPdf } from '../../utils/patientStickerGenerator';
 import { openPatientBillPdf } from '../../utils/patientBillGenerator';
 import { formatDoctorName } from '../../utils/doctorUtils';
+import {
+  isRegisteredTodayIST,
+  formatISTDate,
+  formatISTDateTime,
+  getKolkataDateString
+} from '../../utils/dateUtils';
+import {
+  fetchAllPatientsReportSummary,
+  EMPTY_REPORT_SUMMARY,
+  type PatientReportSummary
+} from '../../utils/patientReportsHelper';
 import GlobalBottomActionBar from '../common/GlobalBottomActionBar';
+import PatientReportingHistoryModal from '../common/PatientReportingHistoryModal/PatientReportingHistoryModal';
 import styles from './PatientRegistration.module.css';
 
 const BarcodeCameraModal = React.lazy(() => import('./BarcodeCameraModal').then(m => ({ default: m.BarcodeCameraModal })));
@@ -61,7 +71,7 @@ const defaultFormState: PatientFormData = {
   ageDays: '',
   sex: 'Male',
   hospitalDoctor: 'Dr. NILESH MAHALE',
-  referenceBy: 'DR. NIKUNJ VITHALANI',
+  referenceBy: '',
   religion: 'Hindu',
   maritalStatus: '',
   weight: '',
@@ -123,82 +133,12 @@ const calculateAgeFromBirthDate = (birthDateStr: string) => {
   };
 };
 
-interface PatientEncounter {
-  id: string;
-  date: string;
-  type: string;
-  doctor: string;
-  department: string;
-  reference: string;
-  amount?: number;
-  rawDate: Date;
-}
-
-const formatEncounterDate = (dateStr: string): string => {
-  if (!dateStr) return 'Recently';
-  const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return dateStr;
-  const day = String(d.getDate()).padStart(2, '0');
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const month = months[d.getMonth()];
-  const year = d.getFullYear();
-  return `${day}-${month}-${year}`;
-};
-
 const getTodayFormattedExample = (): string => {
   const d = new Date();
   const day = String(d.getDate()).padStart(2, '0');
   const month = String(d.getMonth() + 1).padStart(2, '0');
   const year = d.getFullYear();
   return `${day}-${month}-${year}`;
-};
-
-const getPatientEncounters = (
-  patient: PatientRecord,
-  bills: PatientBillRecord[]
-): PatientEncounter[] => {
-  const encounters: PatientEncounter[] = [];
-  const cleanUhid = (patient.uhid || patient.id || '').trim().toUpperCase();
-
-  // 1. Initial OPD Registration Encounter
-  const regDateStr = patient.createdAt || '';
-  const regDateObj = regDateStr ? new Date(regDateStr) : new Date();
-  encounters.push({
-    id: `ENC-REG-${cleanUhid}`,
-    date: regDateStr,
-    type: 'OPD Registration',
-    doctor: patient.hospitalDoctor || 'General OPD',
-    department: 'OPD / General',
-    reference: `UHID: ${cleanUhid}`,
-    rawDate: isNaN(regDateObj.getTime()) ? new Date() : regDateObj,
-  });
-
-  // 2. Billing / Service Encounters
-  const patientBills = bills.filter(b => {
-    const bUhid = (b.uhid || b.patientId || '').trim().toUpperCase();
-    return bUhid === cleanUhid;
-  });
-
-  patientBills.forEach((b, idx) => {
-    const bDateStr = b.billDate || b.createdAt || '';
-    const bDateObj = bDateStr ? new Date(bDateStr) : new Date();
-    const itemDesc = (b.items && b.items.length > 0) ? (b.items[0].details || b.items[0].name || 'OPD Consultation / Billing') : 'OPD Consultation / Billing';
-    encounters.push({
-      id: b.id || `ENC-BILL-${idx}-${cleanUhid}`,
-      date: bDateStr,
-      type: itemDesc,
-      doctor: b.treatingDoctor || patient.hospitalDoctor || 'Consulting Physician',
-      department: 'OPD Billing',
-      reference: `Invoice ${b.invoiceNo || b.receiptNo || 'OPD'} (₹${b.totalAmount || 0})`,
-      amount: b.totalAmount,
-      rawDate: isNaN(bDateObj.getTime()) ? new Date() : bDateObj,
-    });
-  });
-
-  // Sort newest encounters first
-  encounters.sort((a, b) => b.rawDate.getTime() - a.rawDate.getTime());
-
-  return encounters;
 };
 
 const PatientRegistration: React.FC = () => {
@@ -224,15 +164,6 @@ const PatientRegistration: React.FC = () => {
   const [isAddressOpen, setIsAddressOpen] = useState<boolean>(false);
   const [isOtherOpen, setIsOtherOpen] = useState<boolean>(false);
 
-  // Patient History List & Search state
-  const [historySearchQuery, setHistorySearchQuery] = useState<string>('');
-  const [historyFromDate, setHistoryFromDate] = useState<string>('');
-  const [historyToDate, setHistoryToDate] = useState<string>('');
-  const [historyCategory, setHistoryCategory] = useState<string>('All');
-  const [historyDoctor, setHistoryDoctor] = useState<string>('All');
-  const [historyCurrentPage, setHistoryCurrentPage] = useState<number>(1);
-  const HISTORY_PAGE_SIZE = 10;
-
   // Dynamic Billing States
   const [chargeMaster, setChargeMaster] = useState<ChargeItem[]>([]);
   const [dynamicDoctors, setDynamicDoctors] = useState<string[]>(AVAILABLE_DOCTORS);
@@ -247,7 +178,7 @@ const PatientRegistration: React.FC = () => {
           setDynamicDoctors(prev => Array.from(new Set([...names, ...prev.map(p => formatDoctorName(undefined, p))])));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
   const [isGeneratingBill, setIsGeneratingBill] = useState<boolean>(false);
   const [isBillCardOpen, setIsBillCardOpen] = useState<boolean>(false);
@@ -274,27 +205,22 @@ const PatientRegistration: React.FC = () => {
   // Fast keyboard navigation via Enter key
   const { formRef, handleKeyDown: handleFormKeyDown } = useFormKeyboardNavigation();
 
-  // QR / Barcode Gallery File Upload
-  const galleryFileInputRef = React.useRef<HTMLInputElement | null>(null);
-  const [isDecodingGallery, setIsDecodingGallery] = useState<boolean>(false);
-
-  // Search Lookup Modal (Retained for quick access)
+  // Search Lookup Modal & Today's Patients + Reporting History Popup state
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [lookupQuery, setLookupQuery] = useState<string>('');
   const [lookupPatients, setLookupPatients] = useState<PatientRecord[]>([]);
-  const [allBills, setAllBills] = useState<PatientBillRecord[]>([]);
-  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState<boolean>(false);
-  const [selectedHistoryPatient, setSelectedHistoryPatient] = useState<PatientRecord | null>(null);
+  const [reportSummaryMap, setReportSummaryMap] = useState<Record<string, PatientReportSummary>>({});
+  const [reportingHistoryPatient, setReportingHistoryPatient] = useState<PatientRecord | null>(null);
 
-  // Load record count, initial preview UHID, and hospital bills from backend
+  // Load patients and report summary counts from backend
   const fetchBackendMeta = useCallback(async () => {
     try {
-      const [patientData, billsData] = await Promise.all([
+      const [patientData, repSummary] = await Promise.all([
         patientApi.getPatients(),
-        patientApi.getAllBills(),
+        fetchAllPatientsReportSummary(),
       ]);
       setLookupPatients(patientData.patients || []);
-      setAllBills(billsData || []);
+      setReportSummaryMap(repSummary || {});
     } catch {
       // Backend offline fallback handled gracefully
     }
@@ -345,7 +271,7 @@ const PatientRegistration: React.FC = () => {
               ageDays: p.ageDays || days || '',
               sex: p.sex || 'Male',
               hospitalDoctor: p.hospitalDoctor || 'Dr. NILESH MAHALE',
-              referenceBy: p.referenceBy || '',
+              referenceBy: p.referenceBy || p.ref_by || '',
               religion: p.religion || 'Hindu',
               maritalStatus: p.maritalStatus || '',
               weight: p.weight || '',
@@ -970,7 +896,7 @@ const PatientRegistration: React.FC = () => {
       ageDays: patient.ageDays || days || '',
       sex: patient.sex || 'Male',
       hospitalDoctor: patient.hospitalDoctor || 'Dr. NILESH MAHALE',
-      referenceBy: patient.referenceBy || '',
+      referenceBy: patient.referenceBy || patient.ref_by || '',
       religion: patient.religion || 'Hindu',
       maritalStatus: patient.maritalStatus || '',
       weight: patient.weight || '',
@@ -1035,24 +961,21 @@ const PatientRegistration: React.FC = () => {
     }
   };
 
-  // Switch to new patient registration with preservation of entered search query
-  const handleRegisterNewPatientFromSearch = () => {
-    const searchVal = historySearchQuery.trim();
-    setIsEditMode(false);
-    setIsLocked(false);
-    setEditId(null);
-    setInitialEditData(null);
-    setLoadedSavedPatient(null);
-    setFormData(prev => ({
-      ...defaultFormState,
-      category: 'NEW',
-      firstName: prev.firstName || (searchVal && !searchVal.match(/^[0-9]+$/) && !searchVal.startsWith('UHID-') ? searchVal : prev.firstName),
-      mobile: prev.mobile || (searchVal && searchVal.match(/^[0-9]{10,15}$/) ? searchVal : prev.mobile)
-    }));
-    dismissNotification();
-    navigate('/patient-registration');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  // Today's registered patients in Asia/Kolkata (IST), sorted newest first and deduplicated by UHID
+  const todaysDateLabel = useMemo(() => formatISTDate(getKolkataDateString()), []);
+
+  const todaysPatients = useMemo(() => {
+    const seenUhids = new Set<string>();
+    return lookupPatients
+      .filter(patient => {
+        if (!isRegisteredTodayIST(patient.createdAt)) return false;
+        const key = (patient.uhid || String(patient.id || '')).trim().toUpperCase();
+        if (!key || seenUhids.has(key)) return false;
+        seenUhids.add(key);
+        return true;
+      })
+      .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  }, [lookupPatients]);
 
   // Unified lookup processor with unsaved data safety
   const handleProcessBarcodeLookup = async (scannedCode: string, _source: 'Camera' | 'USB Scanner' | 'Gallery Upload') => {
@@ -1100,88 +1023,6 @@ const PatientRegistration: React.FC = () => {
     }
   };
 
-  // Gallery QR / Barcode Upload Handler (Opens device photo gallery without forcing camera)
-  const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIsDecodingGallery(true);
-    setNotification({
-      type: 'success',
-      message: 'Processing image from device gallery...'
-    });
-
-    try {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const img = new Image();
-          img.src = reader.result as string;
-          img.onload = async () => {
-            let detectedText: string | null = null;
-
-            // 1. Native BarcodeDetector if supported
-            if (
-              typeof window !== 'undefined' &&
-              'BarcodeDetector' in window &&
-              (window as unknown as { BarcodeDetector?: { new(opt?: unknown): { detect(src: unknown): Promise<Array<{ rawValue: string }>> } } }).BarcodeDetector
-            ) {
-              try {
-                const DetectorClass = (window as unknown as { BarcodeDetector: new(opt?: unknown) => { detect(src: unknown): Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
-                const detector = new DetectorClass({ formats: ['qr_code', 'code_128', 'code_39'] });
-                const barcodes = await detector.detect(img);
-                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-                  detectedText = barcodes[0].rawValue.trim();
-                }
-              } catch {
-                // Fallback to ZXing
-              }
-            }
-
-            // 2. Fallback to ZXing MultiFormat Reader
-            if (!detectedText) {
-              try {
-                const { BrowserMultiFormatReader, BarcodeFormat, DecodeHintType } = await import('@zxing/library');
-                const hints = new Map<any, any>();
-                hints.set(DecodeHintType.POSSIBLE_FORMATS, [
-                  BarcodeFormat.QR_CODE,
-                  BarcodeFormat.CODE_128,
-                  BarcodeFormat.CODE_39
-                ]);
-                const zxingReader = new BrowserMultiFormatReader(hints);
-                const result = await zxingReader.decodeFromImageElement(img);
-                detectedText = result?.getText()?.trim() || null;
-              } catch {
-                // Decoding failed
-              }
-            }
-
-            setIsDecodingGallery(false);
-            if (detectedText) {
-              await handleProcessBarcodeLookup(detectedText, 'Gallery Upload');
-            } else {
-              setNotification({
-                type: 'error',
-                message: 'No readable QR code or barcode found in the uploaded image. Please ensure the code is clear and well-lit.'
-              });
-            }
-          };
-        } catch {
-          setIsDecodingGallery(false);
-          setNotification({ type: 'error', message: 'Failed to process image data.' });
-        }
-      };
-      reader.readAsDataURL(file);
-    } catch {
-      setIsDecodingGallery(false);
-      setNotification({ type: 'error', message: 'Failed to read image file from gallery.' });
-    } finally {
-      if (galleryFileInputRef.current) {
-        galleryFileInputRef.current.value = '';
-      }
-    }
-  };
-
   // Barcode Scanner / UHID Quick Lookup Handler (Keyboard/Wedge)
   const handleBarcodeScan = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -1191,83 +1032,11 @@ const PatientRegistration: React.FC = () => {
     await handleProcessBarcodeLookup(code, 'USB Scanner');
   };
 
-  // Camera Barcode Scanner success callback
+  // Camera & QR Image Scanner success callback
   const handleCameraScanSuccess = async (scannedCode: string) => {
     setIsCameraModalOpen(false);
     await handleProcessBarcodeLookup(scannedCode, 'Camera');
   };
-
-  // Doctors list for history filter
-  const historyAvailableDoctors = useMemo(() => {
-    const docs = new Set<string>(dynamicDoctors);
-    lookupPatients.forEach(p => {
-      if (p.hospitalDoctor) docs.add(p.hospitalDoctor);
-    });
-    return Array.from(docs).sort();
-  }, [lookupPatients, dynamicDoctors]);
-
-  // Real-time instant search & combined filtering for Patient History
-  const filteredHistoryPatients = useMemo(() => {
-    const query = (historySearchQuery || (!isLocked && !isEditMode ? formData.firstName : '')).toLowerCase().trim();
-
-    return lookupPatients.filter(patient => {
-      // 1. Instant Text Search (First Name, Full Name, UHID, Mobile Number)
-      if (query) {
-        const fullName = `${patient.firstName} ${patient.middleName || ''} ${patient.lastName || ''}`.toLowerCase();
-        const matchesQuery =
-          patient.firstName.toLowerCase().includes(query) ||
-          fullName.includes(query) ||
-          patient.uhid.toLowerCase().includes(query) ||
-          patient.mobile.includes(query);
-
-        if (!matchesQuery) return false;
-      }
-
-      // 2. Registration Date Range Filter
-      const regDate = patient.createdAt ? patient.createdAt.substring(0, 10) : '';
-      if (historyFromDate && regDate && regDate < historyFromDate) {
-        return false;
-      }
-      if (historyToDate && regDate && regDate > historyToDate) {
-        return false;
-      }
-
-      // 3. Category Filter
-      if (historyCategory !== 'All' && patient.category !== historyCategory) {
-        return false;
-      }
-
-      // 4. Doctor Filter
-      if (historyDoctor !== 'All' && patient.hospitalDoctor !== historyDoctor) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [lookupPatients, historySearchQuery, formData.firstName, isLocked, isEditMode, historyFromDate, historyToDate, historyCategory, historyDoctor]);
-
-  const handleResetHistoryFilters = () => {
-    setHistorySearchQuery('');
-    setHistoryFromDate('');
-    setHistoryToDate('');
-    setHistoryCategory('All');
-    setHistoryDoctor('All');
-    setHistoryCurrentPage(1);
-  };
-
-  const isHistoryFiltered =
-    historySearchQuery.trim() !== '' ||
-    historyFromDate !== '' ||
-    historyToDate !== '' ||
-    historyCategory !== 'All' ||
-    historyDoctor !== 'All';
-
-  // History Pagination
-  const historyTotalPages = Math.max(1, Math.ceil(filteredHistoryPatients.length / HISTORY_PAGE_SIZE));
-  const paginatedHistoryPatients = filteredHistoryPatients.slice(
-    (historyCurrentPage - 1) * HISTORY_PAGE_SIZE,
-    historyCurrentPage * HISTORY_PAGE_SIZE
-  );
 
   // Filter lookup patients in search modal
   const filteredLookup = lookupPatients.filter(p => {
@@ -1290,13 +1059,12 @@ const PatientRegistration: React.FC = () => {
             {isLocked
               ? `Patient: ${loadedSavedPatient?.firstName || ''} ${loadedSavedPatient?.lastName || ''} (${editId || loadedSavedPatient?.uhid})`
               : isEditMode
-              ? `Edit Patient: ${editId}`
-              : 'Patient Registration & History'}
+                ? `Edit Patient: ${editId}`
+                : 'Patient Registration'}
           </h1>
           <span
-            className={`${styles.compactStatusPill} ${
-              isLocked ? styles.pillLocked : isEditMode ? styles.pillEditing : styles.pillNew
-            }`}
+            className={`${styles.compactStatusPill} ${isLocked ? styles.pillLocked : isEditMode ? styles.pillEditing : styles.pillNew
+              }`}
           >
             {isLocked ? (
               <>
@@ -1363,15 +1131,6 @@ const PatientRegistration: React.FC = () => {
                     </button>
                   </>
                 )}
-
-                <button
-                  type="button"
-                  className={`${styles.btn} ${styles.btnSecondary}`}
-                  style={{ height: '28px', fontSize: '0.75rem', padding: '0 8px' }}
-                  onClick={() => navigate('/patient-registration-list')}
-                >
-                  <ListPlus size={13} style={{ marginRight: '4px' }} /> Patient Registration List
-                </button>
               </>
             )}
             <button
@@ -1386,67 +1145,81 @@ const PatientRegistration: React.FC = () => {
         </div>
       )}
 
-      {/* Compact Barcode Scanner / UHID Quick Lookup Section */}
+      {/* Balanced UHID Lookup, Integrated QR/Barcode Scan & Navigation Toolbar */}
       <div className={styles.barcodeScanBar}>
-        <div className={styles.barcodeInputWrapper}>
-          <ScanLine size={16} className={styles.barcodeInputIcon} />
-          <input
-            type="text"
-            className={styles.barcodeInput}
-            placeholder="Enter UHID or scan barcode"
-            value={scannedBarcode}
-            onChange={e => setScannedBarcode(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                e.stopPropagation();
-                handleBarcodeScan();
-              }
-            }}
-            aria-label="Enter UHID or scan barcode"
-          />
-          <span 
-            className={styles.barcodeStatusTooltipIcon}
-            title="USB Keyboard Wedge & Camera Barcode Scanner Ready (Code 128)"
-            aria-label="USB & Camera Barcode Scanner Ready"
+        <div className={styles.barcodeLeftGroup}>
+          <div className={styles.barcodeInputWrapper}>
+            <ScanLine size={15} className={styles.barcodeInputIcon} />
+            <input
+              type="text"
+              className={styles.barcodeInput}
+              placeholder="Enter UHID"
+              value={scannedBarcode}
+              onChange={e => setScannedBarcode(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleBarcodeScan();
+                }
+              }}
+              aria-label="Enter UHID or scan barcode"
+            />
+            <span
+              className={styles.barcodeStatusTooltipIcon}
+              title="USB Barcode Scanner Ready (Code 128)"
+              aria-label="USB Barcode Scanner Ready"
+            >
+              <Barcode size={14} />
+            </span>
+          </div>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnSecondary} ${styles.barcodeLookupBtn}`}
+            onClick={() => handleBarcodeScan()}
+            title="Lookup patient by UHID or barcode"
           >
-            <Barcode size={15} />
-          </span>
+            <Search size={14} />
+            <span>Lookup</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnScanCamera} ${styles.barcodeScanBtn}`}
+            onClick={() => setIsCameraModalOpen(true)}
+            title="Scan QR code or barcode via camera or uploaded image"
+          >
+            <Camera size={14} />
+            <span>Scan</span>
+          </button>
         </div>
-        <button
-          type="button"
-          className={`${styles.btn} ${styles.btnSecondary} ${styles.barcodeLookupBtn}`}
-          onClick={() => handleBarcodeScan()}
-          title="Lookup patient by UHID or barcode"
-        >
-          Lookup
-        </button>
-        <button
-          type="button"
-          className={`${styles.btn} ${styles.btnScanCamera} ${styles.barcodeScanBtn}`}
-          onClick={() => setIsCameraModalOpen(true)}
-          title="Scan patient sticker barcode using device camera"
-        >
-          <Camera size={14} />
-          <span>Scan</span>
-        </button>
-        <input
-          ref={galleryFileInputRef}
-          type="file"
-          accept="image/png, image/jpeg, image/jpg, image/webp"
-          style={{ display: 'none' }}
-          onChange={handleGalleryUpload}
-        />
-        <button
-          type="button"
-          className={`${styles.btn} ${styles.btnSecondary} ${styles.barcodeScanBtn}`}
-          onClick={() => galleryFileInputRef.current?.click()}
-          title="Upload QR or barcode image directly from device gallery or photos"
-          disabled={isDecodingGallery}
-        >
-          <Upload size={14} />
-          <span>{isDecodingGallery ? 'Decoding...' : 'Upload QR'}</span>
-        </button>
+
+        <div className={styles.barcodeRightGroup}>
+          <span className={styles.todayBadge} title="Today's Registration Date in Asia/Kolkata">
+            <Calendar size={12} />
+            <span>Today: {todaysDateLabel} ({todaysPatients.length})</span>
+          </span>
+          {loadedSavedPatient && (
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnSecondary} ${styles.barcodeLookupBtn}`}
+              onClick={() => setReportingHistoryPatient(loadedSavedPatient)}
+              title="Open selected patient's reporting history card"
+            >
+              <FileText size={14} />
+              <span>Patient Reporting History</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className={styles.allHistoryNavBtn}
+            onClick={() => navigate('/all-patient-history')}
+            title="Open full historical patient database"
+          >
+            <Users size={14} />
+            <span>All Patient History ({lookupPatients.length})</span>
+            <ExternalLink size={12} />
+          </button>
+        </div>
       </div>
 
       {/* Main Registration Layout (100% Full Width) */}
@@ -1503,11 +1276,11 @@ const PatientRegistration: React.FC = () => {
 
           {/* Form Element */}
           <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleFormKeyDown} noValidate>
-            {/* PART 1 & 2: Top Section — Basic Information (Visible by Default) */}
+            {/* PART 1 & 2: Top Section — Basic Information (Structured Dynamic Grid) */}
             <section className={styles.section} aria-label="Basic Information">
               <h2 className={styles.sectionTitle}>Basic Information</h2>
               <div className={styles.formGrid}>
-                {/* Category */}
+                {/* Row 1: Category (2) + First Name (4) + Middle Name (3) + Last Name (3) = 12 */}
                 <div className={`${styles.formGroup} ${styles.colSpan2}`}>
                   <label className={styles.label}>Category</label>
                   <select
@@ -1522,8 +1295,7 @@ const PatientRegistration: React.FC = () => {
                   </select>
                 </div>
 
-                {/* First Name */}
-                <div className={`${styles.formGroup} ${styles.colSpan3}`}>
+                <div className={`${styles.formGroup} ${styles.colSpan4}`}>
                   <label className={styles.label}>
                     First Name <span className={styles.required}>*</span>
                   </label>
@@ -1539,7 +1311,6 @@ const PatientRegistration: React.FC = () => {
                   />
                 </div>
 
-                {/* Middle Name */}
                 <div className={`${styles.formGroup} ${styles.colSpan3}`}>
                   <label className={styles.label}>Middle Name</label>
                   <input
@@ -1553,8 +1324,7 @@ const PatientRegistration: React.FC = () => {
                   />
                 </div>
 
-                {/* Last Name */}
-                <div className={`${styles.formGroup} ${styles.colSpan4}`}>
+                <div className={`${styles.formGroup} ${styles.colSpan3}`}>
                   <label className={styles.label}>Last Name</label>
                   <input
                     type="text"
@@ -1567,7 +1337,7 @@ const PatientRegistration: React.FC = () => {
                   />
                 </div>
 
-                {/* Birth Date */}
+                {/* Row 2: Birth Date (3) + Age Y/M/D (4) + Sex (2) + Mobile (3) = 12 */}
                 <div className={`${styles.formGroup} ${styles.colSpan3}`}>
                   <div className={styles.labelWithHint}>
                     <label className={styles.label}>Birth Date</label>
@@ -1575,7 +1345,7 @@ const PatientRegistration: React.FC = () => {
                       className={styles.dobFormatHint}
                       title={`Expected date format: DD-MM-YYYY (e.g. ${getTodayFormattedExample()})`}
                     >
-                      DD-MM-YYYY (e.g. {getTodayFormattedExample()})
+                      DD-MM-YYYY
                     </span>
                   </div>
                   <input
@@ -1590,7 +1360,6 @@ const PatientRegistration: React.FC = () => {
                   />
                 </div>
 
-                {/* Age (Structured: Years, Months, Days) */}
                 <div className={`${styles.formGroup} ${styles.colSpan4}`}>
                   <label className={styles.label}>
                     Age (Y / M / D) <span className={styles.required}>*</span>
@@ -1642,7 +1411,6 @@ const PatientRegistration: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Sex */}
                 <div className={`${styles.formGroup} ${styles.colSpan2}`}>
                   <label className={styles.label}>
                     Sex <span className={styles.required}>*</span>
@@ -1660,25 +1428,6 @@ const PatientRegistration: React.FC = () => {
                   </select>
                 </div>
 
-                {/* Hospital Doctor */}
-                <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                  <label className={styles.label}>
-                    Hospital Doctor <span className={styles.required}>*</span>
-                  </label>
-                  <select
-                    name="hospitalDoctor"
-                    className={styles.select}
-                    value={formData.hospitalDoctor}
-                    onChange={handleInputChange}
-                    disabled={isLocked || isSubmitting}
-                  >
-                    {dynamicDoctors.map(doc => (
-                      <option key={doc} value={doc}>{doc}</option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Mobile */}
                 <div className={`${styles.formGroup} ${styles.colSpan3}`}>
                   <label className={styles.label}>
                     Mobile Number <span className={styles.required}>*</span>
@@ -1695,8 +1444,49 @@ const PatientRegistration: React.FC = () => {
                   />
                 </div>
 
-                {/* Email */}
-                <div className={`${styles.formGroup} ${styles.colSpan3}`}>
+                {/* Row 3: Hospital Doctor (4) + Reference By (4) + Email Address (4) = 12 */}
+                <div className={`${styles.formGroup} ${styles.colSpan4}`}>
+                  <label className={styles.label}>
+                    Hospital Doctor <span className={styles.required}>*</span>
+                  </label>
+                  <select
+                    name="hospitalDoctor"
+                    className={styles.select}
+                    value={formData.hospitalDoctor}
+                    onChange={handleInputChange}
+                    disabled={isLocked || isSubmitting}
+                  >
+                    {dynamicDoctors.map(doc => (
+                      <option key={doc} value={doc}>{doc}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={`${styles.formGroup} ${styles.colSpan4}`}>
+                  <label className={styles.label} htmlFor="referenceByInput">
+                    Reference By
+                  </label>
+                  <input
+                    id="referenceByInput"
+                    type="text"
+                    name="referenceBy"
+                    list="reference-by-suggestions"
+                    className={styles.input}
+                    value={formData.referenceBy}
+                    onChange={handleInputChange}
+                    placeholder="Referring doctor, person, or organization"
+                    disabled={isLocked || isSubmitting}
+                  />
+                  <datalist id="reference-by-suggestions">
+                    <option value="SELF" />
+                    <option value="OPD WALK-IN" />
+                    {dynamicDoctors.map(doc => (
+                      <option key={doc} value={doc} />
+                    ))}
+                  </datalist>
+                </div>
+
+                <div className={`${styles.formGroup} ${styles.colSpan4}`}>
                   <label className={styles.label}>Email Address</label>
                   <input
                     type="email"
@@ -1726,7 +1516,7 @@ const PatientRegistration: React.FC = () => {
                 </div>
                 <div className={styles.collapsibleRight}>
                   <span className={styles.collapsibleBadge}>
-                    {formData.referenceBy ? `${formData.referenceBy} • ` : ''}{formData.religion || 'Demographics'}
+                    {[formData.religion, formData.maritalStatus, formData.weight ? `${formData.weight} kg` : ''].filter(Boolean).join(' • ') || 'Demographics'}
                   </span>
                   <span className={styles.collapsibleChevron}>
                     {isDemographicsOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
@@ -1736,24 +1526,6 @@ const PatientRegistration: React.FC = () => {
               {isDemographicsOpen && (
                 <div className={styles.collapsibleBody}>
                   <div className={styles.formGrid}>
-                    <div className={`${styles.formGroup} ${styles.colSpan6}`}>
-                      <label className={styles.label}>Reference By</label>
-                      <select
-                        name="referenceBy"
-                        className={styles.select}
-                        value={formData.referenceBy}
-                        onChange={handleInputChange}
-                        disabled={isLocked || isSubmitting}
-                      >
-                        <option value="DR. NIKUNJ VITHALANI">DR. NIKUNJ VITHALANI</option>
-                        <option value="DR. ANAND SHAH">DR. ANAND SHAH</option>
-                        <option value="SELF">SELF</option>
-                        {dynamicDoctors.map(doc => (
-                          <option key={doc} value={doc}>{doc}</option>
-                        ))}
-                      </select>
-                    </div>
-
                     <div className={`${styles.formGroup} ${styles.colSpan3}`}>
                       <label className={styles.label}>Religion</label>
                       <select
@@ -1881,7 +1653,7 @@ const PatientRegistration: React.FC = () => {
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan4}`}>
+                    <div className={`${styles.formGroup} ${styles.colSpan2}`}>
                       <label className={styles.label}>PIN Code</label>
                       <input
                         type="text"
@@ -1895,8 +1667,9 @@ const PatientRegistration: React.FC = () => {
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan12}`}>
-                      <div className={styles.checkboxGroup}>
+                    <div className={`${styles.formGroup} ${styles.colSpan2}`}>
+                      <label className={styles.label}>SMS Alerts</label>
+                      <div className={styles.autoSmsInlineBox}>
                         <input
                           type="checkbox"
                           id="autoSms"
@@ -1907,7 +1680,7 @@ const PatientRegistration: React.FC = () => {
                           disabled={isLocked || isSubmitting}
                         />
                         <label htmlFor="autoSms" className={styles.checkboxLabel}>
-                          Enable Automated SMS & Notifications
+                          Auto SMS
                         </label>
                       </div>
                     </div>
@@ -1939,7 +1712,7 @@ const PatientRegistration: React.FC = () => {
               {isOtherOpen && (
                 <div className={styles.collapsibleBody}>
                   <div className={styles.formGrid}>
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
+                    <div className={`${styles.formGroup} ${styles.colSpan2}`}>
                       <label className={styles.label}>Estimate</label>
                       <input
                         type="text"
@@ -1963,7 +1736,7 @@ const PatientRegistration: React.FC = () => {
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
+                    <div className={`${styles.formGroup} ${styles.colSpan2}`}>
                       <label className={styles.label}>PAN No</label>
                       <input
                         type="text"
@@ -1987,7 +1760,7 @@ const PatientRegistration: React.FC = () => {
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
+                    <div className={`${styles.formGroup} ${styles.colSpan2}`}>
                       <label className={styles.label}>Membership ID</label>
                       <input
                         type="text"
@@ -2009,7 +1782,7 @@ const PatientRegistration: React.FC = () => {
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
+                    <div className={`${styles.formGroup} ${styles.colSpan4}`}>
                       <label className={styles.label}>Company Name</label>
                       <input
                         type="text"
@@ -2020,7 +1793,7 @@ const PatientRegistration: React.FC = () => {
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
+                    <div className={`${styles.formGroup} ${styles.colSpan5}`}>
                       <label className={styles.label}>Remark</label>
                       <input
                         type="text"
@@ -2036,349 +1809,55 @@ const PatientRegistration: React.FC = () => {
               )}
             </div>
 
-            {/* Authoritative Sticky Action Bar (Single Source of Actions for Desktop & Mobile) */}
-            <div className={styles.actions}>
-              {isLocked ? (
-                <>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnBill}`}
-                    onClick={handleBillButtonClick}
-                    disabled={isGeneratingBill}
-                    title="Open Dynamic Bill Card"
-                  >
-                    <Receipt size={16} style={{ marginRight: '6px' }} />
-                    Bill
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnPrintSticker}`}
-                    onClick={handlePrintSticker}
-                    disabled={isPrintingSticker}
-                    title="Print Patient Sticker"
-                  >
-                    <Printer size={16} style={{ marginRight: '6px' }} />
-                    Sticker
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnLockedEdit}`}
-                    onClick={handleUnlockForEdit}
-                    title="Unlock to edit patient details"
-                  >
-                    <Edit2 size={16} style={{ marginRight: '6px' }} />
-                    Edit Record
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnNewRegistration}`}
-                    onClick={handleSwitchToCreateMode}
-                    title="Start a new patient registration"
-                  >
-                    <Plus size={16} style={{ marginRight: '6px' }} />
-                    New Registration
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnSecondary}`}
-                    onClick={() => {
-                      const uhid = formData.uhid;
-                      if (uhid) {
-                        navigate(`/patient-past-info?id=${encodeURIComponent(uhid)}`);
-                      } else {
-                        navigate('/patient-past-info');
-                      }
-                    }}
-                    title="View full clinical timeline, OPD, IPD, lab and echo history for this patient"
-                    style={{ backgroundColor: '#eff6ff', borderColor: '#93c5fd', color: '#1d4ed8', fontWeight: 600 }}
-                  >
-                    <History size={15} style={{ marginRight: '6px' }} />
-                    View Patient Past History
-                  </button>
-                  <a
-                    href="#patient-history-section"
-                    className={`${styles.btn} ${styles.btnSecondary}`}
-                    title="Scroll down to Patient History List"
-                  >
-                    <Users size={15} style={{ marginRight: '6px' }} />
-                    Patient History ({lookupPatients.length})
-                  </a>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnSecondary}`}
-                    onClick={() => navigate('/patient-registration-list')}
-                    title="View full patient registration list"
-                  >
-                    <ListPlus size={15} style={{ marginRight: '6px' }} />
-                    List View
-                  </button>
-                </>
-              ) : isEditMode ? (
-                <>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnSecondary}`}
-                    onClick={handleResetForm}
-                    disabled={isSubmitting}
-                    title="Reset values to loaded record"
-                  >
-                    <RotateCcw size={15} style={{ marginRight: '6px' }} />
-                    Reset Values
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnSecondary}`}
-                    onClick={handleCancelEdit}
-                    disabled={isSubmitting}
-                    title="Cancel edit and lock record"
-                  >
-                    <ArrowLeft size={15} style={{ marginRight: '6px' }} />
-                    Cancel Edit
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnBill}`}
-                    onClick={handleBillButtonClick}
-                    disabled={isGeneratingBill}
-                    title="Open Dynamic Bill Card"
-                  >
-                    <Receipt size={16} style={{ marginRight: '6px' }} />
-                    Bill
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnPrintSticker}`}
-                    onClick={handlePrintSticker}
-                    disabled={isPrintingSticker}
-                    title="Print Patient Sticker"
-                  >
-                    <Printer size={16} style={{ marginRight: '6px' }} />
-                    Sticker
-                  </button>
-                  <button
-                    type="submit"
-                    className={`${styles.btn} ${styles.btnPrimary}`}
-                    disabled={isSubmitting}
-                    title="Update patient record in system"
-                  >
-                    {isSubmitting ? (
-                      <span>Updating...</span>
-                    ) : (
-                      <>
-                        <Save size={16} style={{ marginRight: '6px' }} />
-                        Update Patient Record
-                      </>
-                    )}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnSecondary}`}
-                    onClick={handleResetForm}
-                    disabled={isSubmitting}
-                    title="Clear all fields"
-                  >
-                    <RotateCcw size={15} style={{ marginRight: '6px' }} />
-                    Clear Form
-                  </button>
-                  <a
-                    href="#patient-history-section"
-                    className={`${styles.btn} ${styles.btnSecondary}`}
-                    title="Scroll down to search patient history"
-                  >
-                    <Search size={15} style={{ marginRight: '6px' }} />
-                    Search History ({lookupPatients.length})
-                  </a>
-                  <button
-                    type="button"
-                    className={`${styles.btn} ${styles.btnSecondary}`}
-                    onClick={() => navigate('/patient-registration-list')}
-                    title="View patient registration list"
-                  >
-                    <ListPlus size={15} style={{ marginRight: '6px' }} />
-                    List View
-                  </button>
-                  <button
-                    type="submit"
-                    className={`${styles.btn} ${styles.btnPrimary}`}
-                    disabled={isSubmitting}
-                    title="Register and save patient to JSON"
-                  >
-                    {isSubmitting ? (
-                      <span>Saving to JSON...</span>
-                    ) : (
-                      <>
-                        <Save size={16} style={{ marginRight: '6px' }} />
-                        Register / Save Patient
-                      </>
-                    )}
-                  </button>
-                </>
-              )}
-            </div>
           </form>
         </div>
       </div>
 
-      {/* PART 3: Patient History List & Search Section (Bottom Section) */}
-      <section id="patient-history-section" className={styles.patientHistorySection} aria-label="Patient History List">
+      {/* Dedicated Today's Patients Section (Asia/Kolkata Local Registration Date Only) */}
+      <section id="todays-patients-section" className={styles.todaysPatientsSection} aria-label="Today's Patients">
         <div className={styles.historyHeader}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <h2 className={styles.historyTitle} style={{ margin: 0 }}>
-              <Users size={22} color="var(--primary)" />
-              Patient History & Records
+              <Clock size={20} color="var(--primary)" />
+              Today&apos;s Patients
             </h2>
-            <span className={styles.badge} style={{ color: 'var(--primary)', fontWeight: 600 }}>
-              {lookupPatients.length} Total Patients
+            <span className={styles.todayBadge}>
+              <Calendar size={12} />
+              {todaysDateLabel} (IST) • {todaysPatients.length} {todaysPatients.length === 1 ? 'Patient' : 'Patients'}
             </span>
           </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={styles.allHistoryNavBtn}
+              onClick={() => navigate('/all-patient-history')}
+              title="Open complete historical patient database"
+            >
+              <Users size={14} />
+              <span>All Patient History ({lookupPatients.length})</span>
+              <ExternalLink size={12} />
+            </button>
+          </div>
         </div>
 
-        {/* Instant Search & Filter Toolbar */}
-        <div className={styles.historyToolbar}>
-          {/* Real-time Search Box */}
-          <div className={styles.historySearchBox}>
-            <Search size={18} className={styles.historySearchIcon} />
-            <input
-              type="text"
-              className={styles.historySearchInput}
-              placeholder="Type Patient First Name, Full Name, UHID (e.g. UHID-1001), or Mobile Number..."
-              value={historySearchQuery}
-              onChange={e => {
-                setHistorySearchQuery(e.target.value);
-                setHistoryCurrentPage(1);
-              }}
-              aria-label="Search patient history"
-            />
-            {historySearchQuery && (
-              <button
-                type="button"
-                className={styles.historyClearSearchBtn}
-                onClick={() => {
-                  setHistorySearchQuery('');
-                  setHistoryCurrentPage(1);
-                }}
-                title="Clear search"
-              >
-                <X size={16} />
-              </button>
-            )}
-          </div>
-
-          {/* Filter Controls Row (Gender removed, Date Range added as per Part 8) */}
-          <div className={styles.historyFilterRow}>
-            {/* Date Range: From Date & To Date */}
-            <div className={styles.historyFilterGroup}>
-              <span className={styles.historyFilterLabel}>From Date:</span>
-              <input
-                type="date"
-                className={styles.historyFilterInput}
-                value={historyFromDate}
-                onChange={e => {
-                  setHistoryFromDate(e.target.value);
-                  setHistoryCurrentPage(1);
-                }}
-                aria-label="Filter from registration date"
-              />
-            </div>
-
-            <div className={styles.historyFilterGroup}>
-              <span className={styles.historyFilterLabel}>To Date:</span>
-              <input
-                type="date"
-                className={styles.historyFilterInput}
-                value={historyToDate}
-                onChange={e => {
-                  setHistoryToDate(e.target.value);
-                  setHistoryCurrentPage(1);
-                }}
-                aria-label="Filter to registration date"
-              />
-            </div>
-
-            {/* Category Filter */}
-            <div className={styles.historyFilterGroup}>
-              <span className={styles.historyFilterLabel}>Category:</span>
-              <select
-                className={styles.historyFilterSelect}
-                value={historyCategory}
-                onChange={e => {
-                  setHistoryCategory(e.target.value);
-                  setHistoryCurrentPage(1);
-                }}
-                aria-label="Filter by patient category"
-              >
-                <option value="All">All Categories</option>
-                <option value="NEW">NEW</option>
-                <option value="OLD">OLD</option>
-              </select>
-            </div>
-
-            {/* Doctor Filter */}
-            <div className={styles.historyFilterGroup}>
-              <span className={styles.historyFilterLabel}>Doctor:</span>
-              <select
-                className={styles.historyFilterSelect}
-                value={historyDoctor}
-                onChange={e => {
-                  setHistoryDoctor(e.target.value);
-                  setHistoryCurrentPage(1);
-                }}
-                aria-label="Filter by doctor"
-              >
-                <option value="All">All Doctors</option>
-                {historyAvailableDoctors.map(doc => (
-                  <option key={doc} value={doc}>{doc}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Clear Filters Button */}
-            {isHistoryFiltered && (
-              <button
-                type="button"
-                className={styles.historyResetBtn}
-                onClick={handleResetHistoryFilters}
-                title="Clear all search filters"
-              >
-                <RotateCcw size={13} />
-                Clear Filters
-              </button>
-            )}
-
-            <div className={styles.historyResultsCount}>
-              Showing <strong>{filteredHistoryPatients.length}</strong> of <strong>{lookupPatients.length}</strong> patients
-            </div>
-          </div>
-
-          {/* Date Range Validation Warning */}
-          {historyFromDate && historyToDate && historyFromDate > historyToDate && (
-            <div style={{ color: '#dc2626', fontSize: '0.8rem', fontWeight: 600 }}>
-              ⚠️ From Date cannot be later than To Date. Please adjust the registration date range.
-            </div>
-          )}
-        </div>
-
-        {/* Results Table or No-Match Card */}
-        {filteredHistoryPatients.length === 0 ? (
-          /* PART 5: No Matching Patient Found */
-          <div className={styles.historyNoMatchCard}>
-            <Search size={36} color="var(--text-muted)" style={{ opacity: 0.6 }} />
-            <h3 className={styles.historyNoMatchTitle}>
-              No existing patient found. You can register this patient as new.
+        {todaysPatients.length === 0 ? (
+          <div className={styles.todayEmptyCard}>
+            <Calendar size={32} color="var(--text-muted)" style={{ opacity: 0.55 }} />
+            <h3 className={styles.historyNoMatchTitle} style={{ marginTop: '4px' }}>
+              No patients registered today ({todaysDateLabel})
             </h3>
             <p className={styles.historyNoMatchSubtitle}>
-              No registered patient matches &quot;{historySearchQuery || formData.firstName}&quot;. Click below to proceed with registering this patient.
+              New registrations saved today (Asia/Kolkata) will appear here immediately, sorted newest first.
+              Historical registrations remain available on All Patient History.
             </p>
             <button
               type="button"
-              className={styles.btnRegisterNewPatient}
-              onClick={handleRegisterNewPatientFromSearch}
+              className={styles.allHistoryNavBtn}
+              onClick={() => navigate('/all-patient-history')}
             >
-              <UserPlus size={16} />
-              Register New Patient
+              <Users size={14} />
+              <span>View All Patient History ({lookupPatients.length} Records)</span>
+              <ExternalLink size={12} />
             </button>
           </div>
         ) : (
@@ -2387,29 +1866,34 @@ const PatientRegistration: React.FC = () => {
               <table className={styles.historyTable}>
                 <thead>
                   <tr>
-                    <th style={{ width: '110px' }}>UHID</th>
-                    <th>Patient Name</th>
+                    <th style={{ width: '115px' }}>UHID</th>
+                    <th>Patient Name &amp; Reference</th>
                     <th style={{ width: '125px' }}>Age / Sex</th>
-                    <th style={{ width: '115px' }}>Mobile</th>
-                    <th style={{ width: '125px' }}>Total Visits</th>
-                    <th style={{ width: '115px' }}>Last Visit</th>
-                    <th style={{ textAlign: 'center', width: '220px' }}>Actions</th>
+                    <th style={{ width: '120px' }}>Contact</th>
+                    <th>Hospital Doctor</th>
+                    <th style={{ width: '155px' }}>Registered (IST)</th>
+                    <th style={{ width: '120px' }}>Reports</th>
+                    <th style={{ textAlign: 'center', width: '250px' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {paginatedHistoryPatients.map(p => {
-                    const encounters = getPatientEncounters(p, allBills);
-                    const totalVisits = encounters.length;
-                    const lastVisitDate = encounters.length > 0 ? formatEncounterDate(encounters[0].date) : 'Recently';
-
+                  {todaysPatients.map(p => {
+                    const repSummary =
+                      reportSummaryMap[(p.uhid || '').toUpperCase()] || EMPTY_REPORT_SUMMARY;
+                    const refBy = (p.referenceBy || p.ref_by || '').trim();
                     return (
                       <tr key={p.uhid}>
                         <td className={styles.historyUhidCell}>{p.uhid}</td>
                         <td>
                           <div className={styles.historyNameCell}>
-                            <span>{p.firstName} {p.middleName ? `${p.middleName} ` : ''}{p.lastName}</span>
+                            <span>{getPatientFullName(p)}</span>
                             <span className={styles.historyCategoryBadge}>{p.category}</span>
                           </div>
+                          {refBy && (
+                            <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                              Ref By: <strong>{refBy}</strong>
+                            </div>
+                          )}
                         </td>
                         <td>
                           {p.age} {p.ageUnit || 'Years'} • {p.sex}
@@ -2422,15 +1906,21 @@ const PatientRegistration: React.FC = () => {
                             {p.mobile}
                           </a>
                         </td>
-                        <td>
-                          <span className={styles.historyVisitCountBadge}>
-                            <Activity size={12} style={{ marginRight: '4px' }} />
-                            {totalVisits} {totalVisits === 1 ? 'Visit' : 'Visits'}
-                          </span>
-                        </td>
+                        <td style={{ fontSize: '0.82rem' }}>{p.hospitalDoctor || '—'}</td>
                         <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                          <Clock size={12} style={{ marginRight: '4px', verticalAlign: 'middle', opacity: 0.7 }} />
-                          {lastVisitDate}
+                          {formatISTDateTime(p.createdAt)}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className={`${styles.reportCountPill} ${repSummary.total === 0 ? styles.reportCountPillZero : ''
+                              }`}
+                            onClick={() => setReportingHistoryPatient(p)}
+                            title="Open Patient Reporting History popup"
+                          >
+                            <FileText size={12} />
+                            <span>{repSummary.total > 0 ? `${repSummary.total} Reports` : '0 Reports'}</span>
+                          </button>
                         </td>
                         <td>
                           <div className={styles.historyTableActions}>
@@ -2441,19 +1931,16 @@ const PatientRegistration: React.FC = () => {
                               title="Load this patient into registration form"
                             >
                               <UserCheck size={13} />
-                              Load Patient
+                              Load
                             </button>
                             <button
                               type="button"
                               className={styles.btnViewHistory}
-                              onClick={() => {
-                                setSelectedHistoryPatient(p);
-                                setIsHistoryModalOpen(true);
-                              }}
-                              title="View complete encounter and visit history"
+                              onClick={() => setReportingHistoryPatient(p)}
+                              title="Open Patient Reporting History popup card"
                             >
                               <History size={13} />
-                              View History
+                              Reports
                             </button>
                             <button
                               type="button"
@@ -2480,19 +1967,18 @@ const PatientRegistration: React.FC = () => {
               </table>
             </div>
 
-            {/* PART 4: Responsive Mobile Cards (< 768px) */}
+            {/* Responsive Mobile Cards (< 768px) */}
             <div className={styles.historyMobileList}>
-              {paginatedHistoryPatients.map(p => {
-                const encounters = getPatientEncounters(p, allBills);
-                const totalVisits = encounters.length;
-                const lastVisitDate = encounters.length > 0 ? formatEncounterDate(encounters[0].date) : 'Recently';
-
+              {todaysPatients.map(p => {
+                const repSummary =
+                  reportSummaryMap[(p.uhid || '').toUpperCase()] || EMPTY_REPORT_SUMMARY;
+                const refBy = (p.referenceBy || p.ref_by || '').trim();
                 return (
                   <div key={p.uhid} className={styles.historyMobileCard}>
                     <div className={styles.historyMobileRow}>
                       <span className={styles.historyMobileLabel}>Patient Name:</span>
                       <span className={styles.historyMobileValue}>
-                        <strong>{p.firstName} {p.middleName ? `${p.middleName} ` : ''}{p.lastName}</strong>
+                        <strong>{getPatientFullName(p)}</strong>
                       </span>
                     </div>
                     <div className={styles.historyMobileRow}>
@@ -2507,16 +1993,21 @@ const PatientRegistration: React.FC = () => {
                       <span className={styles.historyMobileLabel}>Mobile:</span>
                       <span className={styles.historyMobileValue}>{p.mobile}</span>
                     </div>
+                    {refBy && (
+                      <div className={styles.historyMobileRow}>
+                        <span className={styles.historyMobileLabel}>Reference By:</span>
+                        <span className={styles.historyMobileValue}>{refBy}</span>
+                      </div>
+                    )}
                     <div className={styles.historyMobileRow}>
-                      <span className={styles.historyMobileLabel}>Total Visits:</span>
-                      <span className={styles.historyVisitCountBadge}>
-                        <Activity size={12} style={{ marginRight: '4px' }} />
-                        {totalVisits}
-                      </span>
+                      <span className={styles.historyMobileLabel}>Registered (IST):</span>
+                      <span className={styles.historyMobileValue}>{formatISTDateTime(p.createdAt)}</span>
                     </div>
                     <div className={styles.historyMobileRow}>
-                      <span className={styles.historyMobileLabel}>Last Visit:</span>
-                      <span className={styles.historyMobileValue}>{lastVisitDate}</span>
+                      <span className={styles.historyMobileLabel}>Reports:</span>
+                      <span className={styles.historyMobileValue}>
+                        {repSummary.total > 0 ? `${repSummary.total} Reports` : 'No Reports'}
+                      </span>
                     </div>
                     <div className={styles.historyMobileActions}>
                       <button
@@ -2530,61 +2021,16 @@ const PatientRegistration: React.FC = () => {
                       <button
                         type="button"
                         className={styles.btnViewHistory}
-                        onClick={() => {
-                          setSelectedHistoryPatient(p);
-                          setIsHistoryModalOpen(true);
-                        }}
+                        onClick={() => setReportingHistoryPatient(p)}
                       >
                         <History size={14} />
-                        View History
+                        Reporting History
                       </button>
                     </div>
                   </div>
                 );
               })}
             </div>
-
-            {/* Pagination Controls */}
-            {historyTotalPages > 1 && (
-              <div className={styles.paginationRow}>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  Showing page {historyCurrentPage} of {historyTotalPages}
-                </div>
-                <div className={styles.paginationControls}>
-                  <button
-                    type="button"
-                    className={styles.paginationBtn}
-                    disabled={historyCurrentPage === 1}
-                    onClick={() => setHistoryCurrentPage(prev => Math.max(1, prev - 1))}
-                  >
-                    Previous
-                  </button>
-                  {Array.from({ length: historyTotalPages }, (_, i) => i + 1).map(pageNum => (
-                    <button
-                      key={pageNum}
-                      type="button"
-                      className={styles.paginationBtn}
-                      style={{
-                        backgroundColor: pageNum === historyCurrentPage ? 'var(--primary)' : 'var(--surface)',
-                        color: pageNum === historyCurrentPage ? '#fff' : 'var(--text-main)',
-                        borderColor: pageNum === historyCurrentPage ? 'var(--primary)' : 'var(--border)'
-                      }}
-                      onClick={() => setHistoryCurrentPage(pageNum)}
-                    >
-                      {pageNum}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className={styles.paginationBtn}
-                    disabled={historyCurrentPage === historyTotalPages}
-                    onClick={() => setHistoryCurrentPage(prev => Math.min(historyTotalPages, prev + 1))}
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            )}
           </>
         )}
       </section>
@@ -2913,13 +2359,12 @@ const PatientRegistration: React.FC = () => {
                         : paymentStatus === 'Partially Paid'
                           ? '#d97706'
                           : '#dc2626',
-                    border: `1px solid ${
-                      paymentStatus === 'Paid'
+                    border: `1px solid ${paymentStatus === 'Paid'
                         ? '#10b981'
                         : paymentStatus === 'Partially Paid'
                           ? '#f59e0b'
                           : '#ef4444'
-                    }`
+                      }`
                   }}
                 >
                   {paymentStatus}
@@ -3124,164 +2569,115 @@ const PatientRegistration: React.FC = () => {
         </div>
       )}
 
-      {/* PART 4: Patient Encounter & Visit History Modal */}
-      {isHistoryModalOpen && selectedHistoryPatient && (
-        <div
-          className={styles.modalOverlay}
-          role="dialog"
-          aria-modal="true"
-          onClick={() => {
-            setIsHistoryModalOpen(false);
-            setSelectedHistoryPatient(null);
-          }}
-        >
-          <div
-            className={styles.historyModalCard}
-            onClick={e => e.stopPropagation()}
-          >
-            <div className={styles.historyModalHeader}>
-              <div>
-                <h3 className={styles.historyModalTitle}>
-                  <History size={20} color="var(--primary)" />
-                  Patient Encounter & Visit History
-                </h3>
-                <p className={styles.historyModalSubtitle}>
-                  {selectedHistoryPatient.firstName} {selectedHistoryPatient.middleName ? `${selectedHistoryPatient.middleName} ` : ''}{selectedHistoryPatient.lastName} • UHID: <strong>{selectedHistoryPatient.uhid}</strong> • Mobile: {selectedHistoryPatient.mobile}
-                </p>
-              </div>
-              <button
-                type="button"
-                className={styles.modalCloseBtn}
-                onClick={() => {
-                  setIsHistoryModalOpen(false);
-                  setSelectedHistoryPatient(null);
-                }}
-                aria-label="Close encounter history"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {(() => {
-              const encounters = getPatientEncounters(selectedHistoryPatient, allBills);
-              return (
-                <div className={styles.historyModalContent}>
-                  {/* Summary KPI Badges */}
-                  <div className={styles.historyModalSummaryRow}>
-                    <div className={styles.historySummaryPill}>
-                      <span className={styles.historySummaryLabel}>Total Visits / Reports</span>
-                      <span className={styles.historySummaryValue}>{encounters.length}</span>
-                    </div>
-                    <div className={styles.historySummaryPill}>
-                      <span className={styles.historySummaryLabel}>Last Visit Date</span>
-                      <span className={styles.historySummaryValue}>
-                        {encounters[0]?.date ? formatEncounterDate(encounters[0].date) : 'Recently'}
-                      </span>
-                    </div>
-                    <div className={styles.historySummaryPill}>
-                      <span className={styles.historySummaryLabel}>Registration Date</span>
-                      <span className={styles.historySummaryValue}>
-                        {formatEncounterDate(selectedHistoryPatient.createdAt || '')}
-                      </span>
-                    </div>
-                    <div className={styles.historySummaryPill}>
-                      <span className={styles.historySummaryLabel}>Primary Hospital Doctor</span>
-                      <span className={styles.historySummaryValue}>
-                        {selectedHistoryPatient.hospitalDoctor || 'General OPD'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Encounters Timeline / Table */}
-                  <div className={styles.historyTimelineWrapper}>
-                    <table className={styles.historyEncountersTable}>
-                      <thead>
-                        <tr>
-                          <th style={{ width: '40px' }}>#</th>
-                          <th style={{ width: '115px' }}>Date</th>
-                          <th>Visit / Service Type</th>
-                          <th>Doctor</th>
-                          <th>Department</th>
-                          <th>Billing / Reference</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {encounters.map((enc, idx) => (
-                          <tr key={enc.id}>
-                            <td style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{idx + 1}</td>
-                            <td style={{ whiteSpace: 'nowrap', fontWeight: 600 }}>{formatEncounterDate(enc.date)}</td>
-                            <td>
-                              <span className={styles.encounterTypeBadge}>{enc.type}</span>
-                            </td>
-                            <td>{enc.doctor}</td>
-                            <td>{enc.department}</td>
-                            <td style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{enc.reference}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className={styles.historyModalFooter}>
-                    <button
-                      type="button"
-                      className={`${styles.btn} ${styles.btnSecondary}`}
-                      onClick={() => {
-                        setIsHistoryModalOpen(false);
-                        navigate(`/patient-past-info?id=${encodeURIComponent(selectedHistoryPatient.uhid)}`);
-                      }}
-                      title="Open complete clinical timeline, lab reports, echo, and admissions"
-                      style={{ backgroundColor: '#eff6ff', borderColor: '#93c5fd', color: '#1d4ed8', fontWeight: 600 }}
-                    >
-                      <History size={14} style={{ marginRight: '4px' }} />
-                      View Full Clinical History
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.btnLoadPatient}
-                      onClick={() => {
-                        handleLoadExistingPatient(selectedHistoryPatient);
-                        setIsHistoryModalOpen(false);
-                      }}
-                      title="Load patient details into registration form"
-                    >
-                      <UserCheck size={14} />
-                      Load This Patient
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.btn} ${styles.btnSecondary}`}
-                      onClick={() => {
-                        setIsHistoryModalOpen(false);
-                        setSelectedHistoryPatient(null);
-                      }}
-                    >
-                      Close
-                    </button>
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        </div>
-      )}
+      {/* Centered Scrollable Patient Reporting History Popup Card */}
+      <PatientReportingHistoryModal
+        isOpen={Boolean(reportingHistoryPatient)}
+        patient={reportingHistoryPatient}
+        onClose={() => setReportingHistoryPatient(null)}
+      />
 
       {/* Global Fixed Bottom Action Bar */}
       <GlobalBottomActionBar
         onSave={!isLocked ? () => handleSubmit() : undefined}
-        saveLabel={isSubmitting ? 'Saving...' : isEditMode ? 'Update Patient' : 'Save Registration'}
+        saveLabel={isSubmitting ? 'Saving...' : isEditMode ? 'Update Patient' : 'Register / Save Patient'}
         isSaving={isSubmitting}
         saveDisabled={isLocked}
         onEdit={isLocked ? handleUnlockForEdit : undefined}
         editLabel="Edit Record"
-        onPrint={handlePrintBillCard}
+        onPrint={loadedSavedPatient ? handlePrintBillCard : undefined}
         printLabel="Print Bill Card"
         onCancel={!isLocked ? (isEditMode ? handleCancelEdit : handleResetForm) : undefined}
-        cancelLabel={isEditMode ? 'Cancel Edit' : 'Reset Form'}
+        cancelLabel={isEditMode ? 'Cancel Edit' : 'Clear Form'}
+        extraActions={
+          isLocked
+            ? [
+              {
+                key: 'bill',
+                label: 'Bill',
+                icon: <Receipt size={15} />,
+                variant: 'secondary' as const,
+                onClick: handleBillButtonClick,
+                disabled: isGeneratingBill,
+              },
+              {
+                key: 'sticker',
+                label: 'Sticker',
+                icon: <Printer size={15} />,
+                variant: 'secondary' as const,
+                onClick: handlePrintSticker,
+                disabled: isPrintingSticker,
+              },
+              {
+                key: 'reporting-history',
+                label: 'Reporting History',
+                icon: <History size={15} />,
+                variant: 'secondary' as const,
+                onClick: () => loadedSavedPatient && setReportingHistoryPatient(loadedSavedPatient),
+              },
+              {
+                key: 'past-timeline',
+                label: 'Past Timeline',
+                icon: <ExternalLink size={15} />,
+                variant: 'secondary' as const,
+                onClick: () =>
+                  navigate(
+                    formData.uhid
+                      ? `/patient-past-info?id=${encodeURIComponent(formData.uhid)}`
+                      : '/patient-past-info'
+                  ),
+              },
+              {
+                key: 'new-reg',
+                label: 'New Registration',
+                icon: <Plus size={15} />,
+                variant: 'primary' as const,
+                onClick: handleSwitchToCreateMode,
+              },
+            ]
+            : isEditMode
+              ? [
+                {
+                  key: 'bill',
+                  label: 'Bill',
+                  icon: <Receipt size={15} />,
+                  variant: 'secondary' as const,
+                  onClick: handleBillButtonClick,
+                  disabled: isGeneratingBill,
+                },
+                {
+                  key: 'sticker',
+                  label: 'Sticker',
+                  icon: <Printer size={15} />,
+                  variant: 'secondary' as const,
+                  onClick: handlePrintSticker,
+                  disabled: isPrintingSticker,
+                },
+                ...(loadedSavedPatient
+                  ? [
+                    {
+                      key: 'reporting-history',
+                      label: 'Reporting History',
+                      icon: <History size={15} />,
+                      variant: 'secondary' as const,
+                      onClick: () => setReportingHistoryPatient(loadedSavedPatient),
+                    },
+                  ]
+                  : []),
+              ]
+              : [
+                {
+                  key: 'all-history',
+                  label: `All Patient History (${lookupPatients.length})`,
+                  icon: <Users size={15} />,
+                  variant: 'secondary' as const,
+                  onClick: () => navigate('/all-patient-history'),
+                },
+              ]
+        }
         statusMessage={
           formData.uhid
             ? `UHID: ${formData.uhid} | ${formData.firstName} ${formData.lastName}`
-            : 'New Patient Registration'
+            : `Today's Registrations (IST): ${todaysPatients.length}`
         }
       />
     </div>

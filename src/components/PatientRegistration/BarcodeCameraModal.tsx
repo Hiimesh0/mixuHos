@@ -228,6 +228,18 @@ export const BarcodeCameraModal: React.FC<BarcodeCameraModalProps> = ({
     };
   }, [isOpen, enumerateCameras, stopCameraStream, logDiagnostic]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        stopCameraStream();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, stopCameraStream, onClose]);
+
   // Build constraints ladder for progressive fallback
   const getConstraintsLadder = (targetId: string): MediaStreamConstraints[] => {
     if (targetId === 'environment') {
@@ -724,9 +736,9 @@ export const BarcodeCameraModal: React.FC<BarcodeCameraModalProps> = ({
               <ScanLine size={22} />
             </div>
             <div>
-              <h2 className={styles.title}>Scan Patient Barcode</h2>
+              <h2 className={styles.title}>Scan Patient QR / Barcode</h2>
               <span className={styles.badge} style={{ background: 'rgba(52, 168, 83, 0.12)', color: '#15803d' }}>
-                Code 128 • Mobile Ready
+                QR Code &amp; Code 128 • Camera / Image Upload
               </span>
             </div>
           </div>
@@ -847,7 +859,7 @@ export const BarcodeCameraModal: React.FC<BarcodeCameraModalProps> = ({
                     <div className={styles.laserLine} />
                   </div>
                   <div className={styles.frameCaption}>
-                    Align patient sticker Code 128 barcode inside frame
+                    Align patient QR code or Code 128 barcode inside frame
                   </div>
                 </div>
               </>

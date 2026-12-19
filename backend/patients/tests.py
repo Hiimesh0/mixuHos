@@ -1235,5 +1235,198 @@ class DomainRepositoriesAndWorkflowsTestCase(SimpleTestCase):
         self.assertEqual(del_user_res.status_code, status.HTTP_200_OK)
 
 
+class PatientReferenceAndReportsFilterAPITests(SimpleTestCase):
+    """
+    Isolated tests for Reference By persistence/search, Asia/Kolkata registered_date filter,
+    Reports filter (has_reports, report_type), /api/patients/reports-summary/, and /api/patients/<id>/reports/.
+    """
+
+    def setUp(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from . import views
+        from .echo_report_storage import EchoReportJSONStorage
+        from .repositories import (
+            InvestigationRepository,
+            DischargeRepository,
+            CertificateRepository,
+        )
+
+        self.temp_dir = tempfile.mkdtemp()
+        self.temp_patients = Path(self.temp_dir) / "patients.json"
+        self.temp_echo = Path(self.temp_dir) / "echo_reports.json"
+        self.temp_inv = Path(self.temp_dir) / "investigations.json"
+        self.temp_dis = Path(self.temp_dir) / "discharges.json"
+        self.temp_cert = Path(self.temp_dir) / "certificates.json"
+
+        self.patient_storage = PatientJSONStorage(file_path=self.temp_patients)
+        self.echo_storage = EchoReportJSONStorage(file_path=self.temp_echo)
+        self.echo_storage.patient_storage = self.patient_storage
+        self.inv_repo = InvestigationRepository(self.temp_inv)
+        self.dis_repo = DischargeRepository(self.temp_dis)
+        self.cert_repo = CertificateRepository(self.temp_cert)
+
+        # Clear default seed rows in isolated temp repos
+        for rec in self.inv_repo.get_all():
+            self.inv_repo.delete(rec["id"], hard=True)
+        for rec in self.dis_repo.get_all():
+            self.dis_repo.delete(rec["id"], hard=True)
+        for rec in self.cert_repo.get_all():
+            self.cert_repo.delete(rec["id"], hard=True)
+
+        from . import views
+        from . import repositories
+
+        self.orig_storage = views.storage
+        self.orig_echo = views.echo_report_storage
+        self.orig_inv = repositories.investigation_repo
+        self.orig_dis = repositories.discharge_repo
+        self.orig_cert = repositories.certificate_repo
+
+        views.storage = self.patient_storage
+        views.echo_report_storage = self.echo_storage
+        repositories.investigation_repo = self.inv_repo
+        repositories.discharge_repo = self.dis_repo
+        repositories.certificate_repo = self.cert_repo
+
+        self.today_ist = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
+        self.client = APIClient()
+
+        # Seed 2 patients: one registered today with Echo + Inv, one historical without reports
+        self.today_patient = self.patient_storage.create({
+            "firstName": "Aarav",
+            "lastName": "Mehta",
+            "age": "36",
+            "sex": "Male",
+            "mobile": "9876500111",
+            "hospitalDoctor": "Dr. NILESH MAHALE",
+            "referenceBy": "City Heart Foundation",
+        })
+        self.old_patient = self.patient_storage.create({
+            "firstName": "Kavita",
+            "lastName": "Joshi",
+            "age": "52",
+            "sex": "Female",
+            "mobile": "9876500222",
+            "hospitalDoctor": "Dr. SHARMA",
+            "ref_by": "Legacy Clinic Surat",
+        })
+
+        # Force old_patient createdAt to an older date in isolated JSON
+        pdata = self.patient_storage._read_data()
+        for r in pdata["patients"]:
+            if r["uhid"] == self.old_patient["uhid"]:
+                r["createdAt"] = "2026-01-15T10:00:00+05:30"
+        self.patient_storage._write_atomically(pdata)
+
+        # Clear seeded defaults in echo storage and add a linked Echo report for today_patient
+        self.echo_storage._write_atomically({
+            "echo_reports": [
+                {
+                    "id": "ECHO-TEST-1",
+                    "uhid": self.today_patient["uhid"],
+                    "patientName": "Aarav Mehta",
+                    "reportDate": self.today_ist,
+                    "c_o": "Chest discomfort",
+                    "conclusion": "Normal LV systolic function",
+                    "consultantDr": "Dr. NILESH MAHALE",
+                    "status": "Final",
+                }
+            ]
+        })
+        self.inv_repo.create({
+            "uhid": self.today_patient["uhid"],
+            "patient_id": self.today_patient["uhid"],
+            "test_name": "Lipid Profile",
+            "order_date": self.today_ist,
+            "sample_status": "Completed",
+        })
+
+    def tearDown(self):
+        from . import views
+        from . import repositories
+        views.storage = self.orig_storage
+        views.echo_report_storage = self.orig_echo
+        repositories.investigation_repo = self.orig_inv
+        repositories.discharge_repo = self.orig_dis
+        repositories.certificate_repo = self.orig_cert
+        shutil.rmtree(self.temp_dir, ignore_errors=True)
+
+    def test_reference_by_create_update_and_search(self):
+        create_res = self.client.post(
+            "/api/patients/",
+            {
+                "firstName": "Rohan",
+                "lastName": "Desai",
+                "age": "29",
+                "sex": "Male",
+                "mobile": "9876500333",
+                "hospitalDoctor": "Dr. NILESH MAHALE",
+                "referenceBy": "Sunshine Hospital Trust",
+            },
+            format="json",
+        )
+        self.assertEqual(create_res.status_code, status.HTTP_201_CREATED)
+        created = create_res.data["patient"]
+        self.assertEqual(created["referenceBy"], "Sunshine Hospital Trust")
+
+        # Search by referenceBy text
+        search_res = self.client.get("/api/patients/?search=Sunshine")
+        self.assertEqual(search_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(search_res.data["count"], 1)
+        self.assertEqual(search_res.data["patients"][0]["uhid"], created["uhid"])
+
+        # Update referenceBy
+        upd_res = self.client.put(
+            f"/api/patients/{created['uhid']}/",
+            {"referenceBy": "Dr. Anand Shah Clinic"},
+            format="json",
+        )
+        self.assertEqual(upd_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(upd_res.data["patient"]["referenceBy"], "Dr. Anand Shah Clinic")
+
+    def test_registered_date_ist_and_reports_filters(self):
+        # Today IST filter must return only today_patient
+        today_res = self.client.get(f"/api/patients/?registered_date={self.today_ist}")
+        self.assertEqual(today_res.status_code, status.HTTP_200_OK)
+        uhids_today = [p["uhid"] for p in today_res.data["patients"]]
+        self.assertIn(self.today_patient["uhid"], uhids_today)
+        self.assertNotIn(self.old_patient["uhid"], uhids_today)
+
+        # has_reports=true and has_reports=false
+        with_rep = self.client.get("/api/patients/?has_reports=true")
+        self.assertEqual(with_rep.status_code, status.HTTP_200_OK)
+        self.assertEqual([p["uhid"] for p in with_rep.data["patients"]], [self.today_patient["uhid"]])
+
+        without_rep = self.client.get("/api/patients/?has_reports=false")
+        self.assertEqual(without_rep.status_code, status.HTTP_200_OK)
+        self.assertEqual([p["uhid"] for p in without_rep.data["patients"]], [self.old_patient["uhid"]])
+
+        # report_type=echo vs discharge
+        echo_res = self.client.get("/api/patients/?report_type=echo")
+        self.assertEqual(echo_res.data["count"], 1)
+        dis_res = self.client.get("/api/patients/?report_type=discharge")
+        self.assertEqual(dis_res.data["count"], 0)
+
+    def test_reports_summary_and_patient_reports_endpoints(self):
+        sum_res = self.client.get("/api/patients/reports-summary/")
+        self.assertEqual(sum_res.status_code, status.HTTP_200_OK)
+        self.assertTrue(sum_res.data["success"])
+        bucket = sum_res.data["summary"][self.today_patient["uhid"].upper()]
+        self.assertEqual(bucket["echo"], 1)
+        self.assertEqual(bucket["investigation"], 1)
+        self.assertEqual(bucket["total"], 2)
+
+        rep_res = self.client.get(f"/api/patients/{self.today_patient['uhid']}/reports/")
+        self.assertEqual(rep_res.status_code, status.HTTP_200_OK)
+        self.assertTrue(rep_res.data["success"])
+        self.assertEqual(rep_res.data["count"], 2)
+        self.assertEqual(rep_res.data["counts"]["echo"], 1)
+        self.assertEqual(rep_res.data["counts"]["investigation"], 1)
+        categories = {r["category"] for r in rep_res.data["reports"]}
+        self.assertEqual(categories, {"echo", "investigation"})
+
+
+
 
 

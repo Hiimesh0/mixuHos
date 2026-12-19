@@ -59,6 +59,7 @@ import { HOSPITAL_CONFIG } from './config/hospitalConfig';
 // Lazy load the components
 const Login = lazy(() => import('./components/Login/Login'));
 const PatientRegistration = lazy(() => import('./components/PatientRegistration/PatientRegistration'));
+const AllPatientHistory = lazy(() => import('./components/AllPatientHistory/AllPatientHistory'));
 const PatientRegistrationList = lazy(() => import('./components/PatientRegistrationList/PatientRegistrationList'));
 const BillPreview = lazy(() => import('./components/BillPreview/BillPreview'));
 const PatientPastInfo = lazy(() => import('./components/PatientPastInfo/PatientPastInfo'));
@@ -127,6 +128,7 @@ interface NavSection {
 // 1. Working Modules: Verified fully working modules with functional CRUD operations and active APIs
 const WORKING_NAV_ITEMS: NavItemConfig[] = [
   { id: 'patient-registration', title: 'Patient Registration', icon: UserPlus, to: '/patient-registration' },
+  { id: 'all-patient-history', title: 'All Patient History', icon: Users, to: '/all-patient-history' },
   { id: 'patient-history', title: 'Patient History', icon: History, to: '/patient-history' },
   { id: 'doctor-master', title: 'Doctor Master', icon: UserCheck, to: '/doctor-master' },
   { id: 'medicine-master', title: 'Medicine Master', icon: Pill, to: '/medicine-master' },
@@ -1278,6 +1280,7 @@ function App() {
                     <Route path="/login" element={<Navigate to="/patient-registration" replace />} />
                     <Route path="/" element={<Navigate to="/patient-registration" replace />} />
                     <Route path="/patient-registration" element={<PatientRegistration />} />
+                    <Route path="/all-patient-history" element={<AllPatientHistory />} />
                     <Route path="/patient-history" element={<PatientHistory />} />
                     <Route path="/patient-registration-list" element={<PatientRegistrationList />} />
                     <Route path="/clinical-notes-template" element={<PatientHistory />} />

@@ -85,6 +85,7 @@ export interface AuthSession {
 export const REGISTERED_PAGES = [
   { id: 'dashboard', name: 'Dashboard', route: '/today-report-dashboard', category: 'General' },
   { id: 'patient_registration', name: 'Patient Registration', route: '/patient-registration', category: 'OPD' },
+  { id: 'all_patient_history', name: 'All Patient History', route: '/all-patient-history', category: 'OPD' },
   { id: 'patient_history', name: 'Patient History & EMR', route: '/patient-history', category: 'Clinical' },
   { id: 'patient_registration_list', name: 'Patient Registration List', route: '/patient-registration-list', category: 'OPD' },
   { id: 'patient_past_info', name: 'Patient Past Info & Timeline', route: '/patient-past-info', category: 'Clinical' },
