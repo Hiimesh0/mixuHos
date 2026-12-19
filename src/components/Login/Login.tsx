@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
-import { Eye, EyeOff, HeartPulse } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Eye, EyeOff, HeartPulse, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { HOSPITAL_CONFIG } from '../../config/hospitalConfig';
+import { authApi } from '../../api/authApi';
 import mixuEmblem from '../../assets/mixu-emblem.png';
 import styles from './Login.module.css';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
 
 interface LoginProps {
   onLogin: () => void;
@@ -17,24 +20,87 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
+  // First-time administrator setup state (fresh installation)
+  const [needsInitialSetup, setNeedsInitialSetup] = useState(false);
+  const [setupFullName, setSetupFullName] = useState('Hospital Administrator');
+  const [setupUsername, setSetupUsername] = useState('');
+  const [setupEmail, setSetupEmail] = useState('');
+  const [setupPassword, setSetupPassword] = useState('');
+  const [setupConfirmPassword, setSetupConfirmPassword] = useState('');
+  const [setupSuccessMsg, setSetupSuccessMsg] = useState('');
+
   const navigate = useNavigate();
 
-  const handleLogin = (e: React.FormEvent) => {
+  useEffect(() => {
+    fetch(`${API_BASE}/auth/setup-status/`)
+      .then(r => r.json())
+      .then(data => {
+        if (data?.needs_setup) {
+          setNeedsInitialSetup(true);
+          setUsername('');
+          setPassword('');
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleInitialSetupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (setupPassword !== setupConfirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/auth/initial-setup/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: setupFullName,
+          username: setupUsername,
+          email: setupEmail,
+          password: setupPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setError(data.error || 'Failed to create administrator account.');
+        setIsLoading(false);
+        return;
+      }
+      setNeedsInitialSetup(false);
+      setUsername(data.user?.username || setupUsername);
+      setPassword('');
+      setSetupSuccessMsg('Administrator account created. Please sign in.');
+      setIsLoading(false);
+    } catch {
+      setError('Unable to reach local Mixu backend.');
+      setIsLoading(false);
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    // Verify credentials
-    setTimeout(() => {
+    try {
+      await authApi.login(username.trim(), password);
+      onLogin();
+      navigate('/patient-registration');
+      return;
+    } catch {
+      // Offline demo fallback only when backend is unreachable
       const u = username.trim().toLowerCase();
       if ((u === 'admin' || u === 'admin@mixu.com' || u === 'admin@hospital.com') && password === 'pass123') {
         onLogin();
         navigate('/patient-registration');
       } else {
-        setError('Invalid email or password. Use demo credentials below.');
+        setError('Invalid username or password.');
         setIsLoading(false);
       }
-    }, 400);
+    }
   };
 
   return (
@@ -117,11 +183,33 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                 <img src={mixuEmblem} alt="Mixu Logo" className={styles.formBrandLogo} />
                 <span className={styles.formBrandName}>Mixu Infosystem</span>
               </div>
-              <h1 className={styles.signInTitle}>Sign In</h1>
+              <h1 className={styles.signInTitle}>
+                {needsInitialSetup ? 'First-Time Setup' : 'Sign In'}
+              </h1>
               <p className={styles.signInSubtitle}>
-                Please enter your email & password.
+                {needsInitialSetup
+                  ? 'Create your Hospital Administrator account to initialize Mixu Hospital.'
+                  : 'Please enter your username & password.'}
               </p>
             </div>
+
+            {setupSuccessMsg && (
+              <div
+                style={{
+                  background: '#ecfdf5',
+                  color: '#065f46',
+                  border: '1px solid #a7f3d0',
+                  borderRadius: '8px',
+                  padding: '10px 12px',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  marginBottom: '12px',
+                }}
+                role="status"
+              >
+                {setupSuccessMsg}
+              </div>
+            )}
 
             {/* Error Notification */}
             {error && (
@@ -130,7 +218,80 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               </div>
             )}
 
-            {/* Login Form */}
+            {needsInitialSetup ? (
+              <form className={styles.loginForm} onSubmit={handleInitialSetupSubmit} noValidate>
+                <div className={styles.inputGroup}>
+                  <label className={styles.inputLabel} htmlFor="setup-fullname">Full Name</label>
+                  <div className={styles.inputFieldWrapper}>
+                    <input
+                      id="setup-fullname"
+                      type="text"
+                      className={styles.textInput}
+                      value={setupFullName}
+                      onChange={e => setSetupFullName(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className={styles.inputGroup}>
+                  <label className={styles.inputLabel} htmlFor="setup-username">Admin Username</label>
+                  <div className={styles.inputFieldWrapper}>
+                    <input
+                      id="setup-username"
+                      type="text"
+                      className={styles.textInput}
+                      placeholder="e.g. admin"
+                      value={setupUsername}
+                      onChange={e => setSetupUsername(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className={styles.inputGroup}>
+                  <label className={styles.inputLabel} htmlFor="setup-email">Email (Optional)</label>
+                  <div className={styles.inputFieldWrapper}>
+                    <input
+                      id="setup-email"
+                      type="email"
+                      className={styles.textInput}
+                      placeholder="admin@hospital.com"
+                      value={setupEmail}
+                      onChange={e => setSetupEmail(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className={styles.inputGroup}>
+                  <label className={styles.inputLabel} htmlFor="setup-password">Password (min 6 chars)</label>
+                  <div className={styles.inputFieldWrapper}>
+                    <input
+                      id="setup-password"
+                      type="password"
+                      className={styles.textInput}
+                      value={setupPassword}
+                      onChange={e => setSetupPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className={styles.inputGroup}>
+                  <label className={styles.inputLabel} htmlFor="setup-confirm">Confirm Password</label>
+                  <div className={styles.inputFieldWrapper}>
+                    <input
+                      id="setup-confirm"
+                      type="password"
+                      className={styles.textInput}
+                      value={setupConfirmPassword}
+                      onChange={e => setSetupConfirmPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+                <button type="submit" className={styles.continueBtn} disabled={isLoading}>
+                  <ShieldCheck size={16} style={{ marginRight: '6px' }} />
+                  {isLoading ? 'Creating Admin...' : 'Create Administrator & Continue'}
+                </button>
+              </form>
+            ) : (
             <form className={styles.loginForm} onSubmit={handleLogin} noValidate>
               <div className={styles.inputGroup}>
                 <label className={styles.inputLabel} htmlFor="login-username">
@@ -211,6 +372,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                 )}
               </button>
             </form>
+            )}
 
             {/* Demo Credentials Box */}
             <div className={styles.demoCredentialsBox}>

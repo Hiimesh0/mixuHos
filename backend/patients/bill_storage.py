@@ -13,7 +13,7 @@ from typing import List, Dict, Any, Optional
 from .file_lock import InterProcessFileLock
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.environ["MIXU_DATA_DIR"]) if os.environ.get("MIXU_DATA_DIR") else BASE_DIR / "data"
 BILLS_FILE = DATA_DIR / "bills.json"
 
 

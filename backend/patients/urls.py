@@ -26,6 +26,8 @@ from .accounts_views import (
     AccountsExportView,
 )
 from .auth_views import (
+    InitialSetupStatusView,
+    InitialSetupCreateView,
     AuthLoginView,
     AuthMeView,
     RolesListView,
@@ -250,6 +252,10 @@ urlpatterns = [
     path("accounts/export", AccountsExportView.as_view(), name="accounts-export-noslash"),
 
     # Role-Based Access Control (RBAC), Authentication, and Security Audit Logs
+    path("auth/setup-status/", InitialSetupStatusView.as_view(), name="auth-setup-status"),
+    path("auth/setup-status", InitialSetupStatusView.as_view(), name="auth-setup-status-noslash"),
+    path("auth/initial-setup/", InitialSetupCreateView.as_view(), name="auth-initial-setup"),
+    path("auth/initial-setup", InitialSetupCreateView.as_view(), name="auth-initial-setup-noslash"),
     path("auth/login/", AuthLoginView.as_view(), name="auth-login"),
     path("auth/login", AuthLoginView.as_view(), name="auth-login-noslash"),
     path("auth/me/", AuthMeView.as_view(), name="auth-me"),

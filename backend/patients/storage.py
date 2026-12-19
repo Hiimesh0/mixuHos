@@ -10,7 +10,7 @@ from .file_lock import InterProcessFileLock
 
 # Base directory for backend data
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.environ["MIXU_DATA_DIR"]) if os.environ.get("MIXU_DATA_DIR") else BASE_DIR / "data"
 PATIENTS_FILE = DATA_DIR / "patients.json"
 
 

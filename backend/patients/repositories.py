@@ -1,3 +1,4 @@
+import os
 """
 Domain Repositories for Mixu Infosystem Hospital Management / EMR.
 Provides database-ready domain data access logic adhering to the Repository Pattern.
@@ -19,7 +20,7 @@ from .base_repository import (
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.environ["MIXU_DATA_DIR"]) if os.environ.get("MIXU_DATA_DIR") else BASE_DIR / "data"
 
 # ==============================================================================
 # 1. Master Repositories

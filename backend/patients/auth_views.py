@@ -19,7 +19,7 @@ from rest_framework.views import APIView
 
 logger = logging.getLogger(__name__)
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+DATA_DIR = os.environ.get("MIXU_DATA_DIR") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
 ROLES_FILE = os.path.join(DATA_DIR, "roles.json")
 USERS_FILE = os.path.join(DATA_DIR, "users.json")
@@ -694,3 +694,62 @@ class AuditLogsListView(APIView):
     def get(self, request):
         logs = _read_json(AUDIT_LOGS_FILE, [])
         return Response({"success": True, "logs": logs[:200]})
+
+
+class InitialSetupStatusView(APIView):
+    """
+    GET /api/auth/setup-status/
+    Returns whether a fresh installation requires first-time administrator creation.
+    """
+    def get(self, request):
+        users = _read_json(USERS_FILE, [])
+        return Response({
+            "success": True,
+            "needs_setup": len(users) == 0,
+            "user_count": len(users),
+        })
+
+
+class InitialSetupCreateView(APIView):
+    """
+    POST /api/auth/initial-setup/
+    Creates the first Super Admin account on a fresh installation using PBKDF2 hashing.
+    Blocked with 403 once any user exists.
+    """
+    def post(self, request):
+        users = _read_json(USERS_FILE, [])
+        if len(users) > 0:
+            return Response(
+                {"success": False, "error": "Initial administrator setup is already completed."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        data = request.data
+        username = (data.get("username") or "").strip().lower()
+        password = data.get("password") or ""
+        full_name = (data.get("full_name") or "Hospital Administrator").strip()
+        email = (data.get("email") or "").strip()
+
+        if not username or len(username) < 3:
+            return Response({"success": False, "error": "Username must be at least 3 characters."}, status=status.HTTP_400_BAD_REQUEST)
+        if not password or len(password) < 6:
+            return Response({"success": False, "error": "Password must be at least 6 characters."}, status=status.HTTP_400_BAD_REQUEST)
+
+        new_admin = {
+            "id": "USR-000001",
+            "username": username,
+            "full_name": full_name,
+            "email": email,
+            "phone": "",
+            "role_id": "super_admin",
+            "department": "Administration",
+            "is_active": True,
+            "password_hash": hash_password(password),
+            "created_at": datetime.now(IST).isoformat(),
+            "last_login": None,
+        }
+        _write_json(USERS_FILE, [new_admin])
+        log_audit_event(new_admin["id"], username, "super_admin", "INITIAL_ADMIN_SETUP", "Auth", record_id=new_admin["id"])
+
+        safe_user = {k: v for k, v in new_admin.items() if k != "password_hash"}
+        return Response({"success": True, "user": safe_user}, status=status.HTTP_201_CREATED)

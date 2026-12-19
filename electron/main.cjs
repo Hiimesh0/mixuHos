@@ -48,6 +48,94 @@ const BACKEND_HOST = '127.0.0.1';
 const BACKEND_PORT = 8000;
 const BACKEND_CHECK_URL = `http://${BACKEND_HOST}:${BACKEND_PORT}/api/patients/`;
 
+const OPERATIONAL_OBJECT_FILES = {
+  'patients.json': { patients: [] },
+  'bills.json': { bills: [] },
+  'echo_reports.json': { echo_reports: [] },
+};
+
+const OPERATIONAL_ARRAY_FILES = [
+  'admissions.json',
+  'patient_visits.json',
+  'deposits.json',
+  'discharges.json',
+  'investigations.json',
+  'certificates.json',
+  'dr_visits_procedures.json',
+  'ot_entries.json',
+  'audit_logs.json',
+  'demo_requests.json',
+  'users.json',
+  'doctors.json',
+  'contacts.json',
+];
+
+const CONFIG_FILES = [
+  'roles.json',
+  'departments.json',
+  'room_types.json',
+  'beds.json',
+  'charge_master.json',
+  'opd_charges.json',
+  'opd_profiles.json',
+  'visiting_types.json',
+  'visit_procedure_headers.json',
+  'operation_groups.json',
+  'medicines.json',
+  'prescription_templates.json',
+  'report_templates.json',
+  'advices.json',
+  'short_forms.json',
+  'insurance_companies.json',
+];
+
+function ensurePersistentDataDir(backendDir) {
+  const dataDir = path.join(app.getPath('userData'), 'data');
+  const markerFile = path.join(dataDir, '.mixu_initialized');
+
+  if (fs.existsSync(markerFile)) {
+    // Existing installation / update: preserve all existing hospital data
+    return dataDir;
+  }
+
+  fs.mkdirSync(dataDir, { recursive: true });
+
+  // 1. Initialize empty operational collections
+  for (const [name, emptyObj] of Object.entries(OPERATIONAL_OBJECT_FILES)) {
+    const target = path.join(dataDir, name);
+    if (!fs.existsSync(target)) {
+      fs.writeFileSync(target, JSON.stringify(emptyObj, null, 2), 'utf-8');
+    }
+  }
+  for (const name of OPERATIONAL_ARRAY_FILES) {
+    const target = path.join(dataDir, name);
+    if (!fs.existsSync(target)) {
+      fs.writeFileSync(target, '[]', 'utf-8');
+    }
+  }
+
+  // 2. Copy required system configuration defaults
+  const defaultDataDir = backendDir ? path.join(backendDir, 'data') : null;
+  for (const name of CONFIG_FILES) {
+    const target = path.join(dataDir, name);
+    if (!fs.existsSync(target)) {
+      const src = defaultDataDir ? path.join(defaultDataDir, name) : null;
+      if (src && fs.existsSync(src)) {
+        fs.copyFileSync(src, target);
+      } else {
+        fs.writeFileSync(target, '[]', 'utf-8');
+      }
+    }
+  }
+
+  fs.writeFileSync(
+    markerFile,
+    JSON.stringify({ initializedAt: new Date().toISOString(), version: app.getVersion() }, null, 2),
+    'utf-8'
+  );
+  return dataDir;
+}
+
 function checkBackendAlive() {
   return new Promise((resolve) => {
     const req = http.get(BACKEND_CHECK_URL, { timeout: 1500 }, (res) => {
@@ -86,6 +174,8 @@ async function ensureBackendRunning() {
     return false;
   }
 
+  const persistentDataDir = ensurePersistentDataDir(backendDir);
+
   djangoProcess = spawn(
     'python',
     ['manage.py', 'runserver', `${BACKEND_HOST}:${BACKEND_PORT}`, '--noreload'],
@@ -93,6 +183,10 @@ async function ensureBackendRunning() {
       cwd: backendDir,
       windowsHide: true,
       stdio: 'ignore',
+      env: {
+        ...process.env,
+        MIXU_DATA_DIR: persistentDataDir,
+      },
     }
   );
   startedBackendHere = true;
@@ -154,8 +248,39 @@ async function createMainWindow() {
   });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    const isInternalOrPrint =
+      !url ||
+      url === 'about:blank' ||
+      url.startsWith('http://127.0.0.1') ||
+      url.startsWith('http://localhost') ||
+      url.startsWith('blob:');
+    if (isInternalOrPrint) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          title: 'Mixu Hospital',
+          icon: iconPath,
+          autoHideMenuBar: true,
+          webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false,
+          },
+        },
+      };
+    }
     shell.openExternal(url);
     return { action: 'deny' };
+  });
+
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    const isInternal =
+      url.startsWith('http://127.0.0.1') ||
+      url.startsWith('http://localhost') ||
+      url.startsWith('file://');
+    if (!isInternal) {
+      event.preventDefault();
+      shell.openExternal(url);
+    }
   });
 
   const devUrl = process.env.VITE_DEV_SERVER_URL;
