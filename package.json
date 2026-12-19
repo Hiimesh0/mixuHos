@@ -28,14 +28,12 @@
     ],
     "extraResources": [
       {
-        "from": "../backend",
-        "to": "backend",
-        "filter": [
-          "**/*",
-          "!__pycache__/**",
-          "!**/__pycache__/**",
-          "!*.pyc"
-        ]
+        "from": "../backend/dist_backend/mixu-backend",
+        "to": "backend"
+      },
+      {
+        "from": "build-resources/default-config",
+        "to": "default-config"
       }
     ],
     "win": {

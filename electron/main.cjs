@@ -89,7 +89,7 @@ const CONFIG_FILES = [
   'insurance_companies.json',
 ];
 
-function ensurePersistentDataDir(backendDir) {
+function ensurePersistentDataDir(defaultConfigDir) {
   const dataDir = path.join(app.getPath('userData'), 'data');
   const markerFile = path.join(dataDir, '.mixu_initialized');
 
@@ -115,11 +115,10 @@ function ensurePersistentDataDir(backendDir) {
   }
 
   // 2. Copy required system configuration defaults
-  const defaultDataDir = backendDir ? path.join(backendDir, 'data') : null;
   for (const name of CONFIG_FILES) {
     const target = path.join(dataDir, name);
     if (!fs.existsSync(target)) {
-      const src = defaultDataDir ? path.join(defaultDataDir, name) : null;
+      const src = defaultConfigDir ? path.join(defaultConfigDir, name) : null;
       if (src && fs.existsSync(src)) {
         fs.copyFileSync(src, target);
       } else {
@@ -150,15 +149,29 @@ function checkBackendAlive() {
   });
 }
 
-function resolveBackendDir() {
-  const candidates = [
-    path.join(process.resourcesPath, 'backend'),
+function resolveBackendLaunch() {
+  const packagedExe = path.join(process.resourcesPath, 'backend', 'mixu-backend.exe');
+  if (fs.existsSync(packagedExe)) {
+    return {
+      command: packagedExe,
+      args: ['runserver', `${BACKEND_HOST}:${BACKEND_PORT}`, '--noreload'],
+      cwd: path.dirname(packagedExe),
+      defaultConfigDir: path.join(process.resourcesPath, 'default-config'),
+    };
+  }
+
+  const devCandidates = [
     path.resolve(__dirname, '../../backend'),
     path.resolve(__dirname, '../backend'),
   ];
-  for (const dir of candidates) {
+  for (const dir of devCandidates) {
     if (fs.existsSync(path.join(dir, 'manage.py'))) {
-      return dir;
+      return {
+        command: 'python',
+        args: ['manage.py', 'runserver', `${BACKEND_HOST}:${BACKEND_PORT}`, '--noreload'],
+        cwd: dir,
+        defaultConfigDir: path.join(dir, 'data'),
+      };
     }
   }
   return null;
@@ -169,18 +182,18 @@ async function ensureBackendRunning() {
     return true;
   }
 
-  const backendDir = resolveBackendDir();
-  if (!backendDir) {
+  const backendLaunch = resolveBackendLaunch();
+  if (!backendLaunch) {
     return false;
   }
 
-  const persistentDataDir = ensurePersistentDataDir(backendDir);
+  const persistentDataDir = ensurePersistentDataDir(backendLaunch.defaultConfigDir);
 
   djangoProcess = spawn(
-    'python',
-    ['manage.py', 'runserver', `${BACKEND_HOST}:${BACKEND_PORT}`, '--noreload'],
+    backendLaunch.command,
+    backendLaunch.args,
     {
-      cwd: backendDir,
+      cwd: backendLaunch.cwd,
       windowsHide: true,
       stdio: 'ignore',
       env: {
