@@ -6,7 +6,43 @@ const fs = require('fs');
 
 let mainWindow = null;
 let djangoProcess = null;
+let staticServer = null;
 let startedBackendHere = false;
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+};
+
+function startStaticDistServer(distDir) {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const urlPath = (req.url || '/').split('?')[0];
+      const safeRel = path.normalize(urlPath === '/' ? 'index.html' : urlPath).replace(/^(\.\.[/\\])+/, '');
+      let filePath = path.join(distDir, safeRel);
+      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(distDir, 'index.html');
+      }
+      const ext = path.extname(filePath).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+      fs.createReadStream(filePath).pipe(res);
+    });
+    server.listen(0, '127.0.0.1', () => {
+      staticServer = server;
+      resolve(server.address().port);
+    });
+  });
+}
 
 const BACKEND_HOST = '127.0.0.1';
 const BACKEND_PORT = 8000;
@@ -93,7 +129,7 @@ function stopOwnedBackend() {
   }
 }
 
-function createMainWindow() {
+async function createMainWindow() {
   const distIcon = path.join(__dirname, '../dist/favicon.ico');
   const pubIcon = path.join(__dirname, '../public/favicon.ico');
   const iconPath = fs.existsSync(distIcon) ? distIcon : (fs.existsSync(pubIcon) ? pubIcon : undefined);
@@ -126,8 +162,9 @@ function createMainWindow() {
   if (devUrl) {
     mainWindow.loadURL(devUrl);
   } else {
-    const indexPath = path.join(__dirname, '../dist/index.html');
-    mainWindow.loadFile(indexPath);
+    const distDir = path.join(__dirname, '../dist');
+    const port = await startStaticDistServer(distDir);
+    mainWindow.loadURL(`http://127.0.0.1:${port}/`);
   }
 
   mainWindow.on('closed', () => {
@@ -171,6 +208,10 @@ if (!gotLock) {
   });
 
   app.on('will-quit', () => {
+    if (staticServer) {
+      try { staticServer.close(); } catch {}
+      staticServer = null;
+    }
     stopOwnedBackend();
   });
 }
