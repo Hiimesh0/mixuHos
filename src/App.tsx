@@ -50,11 +50,87 @@ import {
   Scale,
   FileBadge,
   Contact,
-  Radio
+  Radio,
+  Download
 } from 'lucide-react';
 import mixuEmblem from './assets/mixu-emblem.png';
 import mixuLogoClean from './assets/mixu-logo-clean.png';
 import { HOSPITAL_CONFIG } from './config/hospitalConfig';
+
+const MARKETING_LANDING_URL =
+  import.meta.env.VITE_MARKETING_URL || `${import.meta.env.BASE_URL}marketing/index.html`;
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+const InstallAppSidebarButton: React.FC<{ isCollapsed: boolean }> = ({ isCollapsed }) => {
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(display-mode: standalone)').matches;
+  });
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const handleAppInstalled = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  if (isInstalled || !installPrompt) return null;
+
+  const handleInstallClick = async () => {
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setInstallPrompt(null);
+      }
+    } catch {
+      // Ignore if prompt dismissed or unsupported
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleInstallClick}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: isCollapsed ? 'center' : 'flex-start',
+        gap: '8px',
+        width: '100%',
+        padding: isCollapsed ? '10px 0' : '10px 14px',
+        backgroundColor: 'rgba(15, 118, 110, 0.1)',
+        color: '#0f766e',
+        border: '1px solid rgba(15, 118, 110, 0.25)',
+        borderRadius: '6px',
+        fontWeight: 600,
+        fontSize: '13px',
+        cursor: 'pointer',
+        transition: 'all 0.2s',
+      }}
+      title="Install Mixu Hospital as a desktop application"
+      aria-label="Install Mixu Hospital desktop app"
+    >
+      <Download size={16} aria-hidden="true" />
+      {!isCollapsed && <span>Install App</span>}
+    </button>
+  );
+};
 
 // Lazy load the components
 const Login = lazy(() => import('./components/Login/Login'));
@@ -948,14 +1024,33 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         </div>
       )}
 
-      {/* Sidebar Header with Mixu Infosystem Emblem & Toggle Button */}
+      {/* Sidebar Header with Clickable Mixu Hospital Branding -> Marketing Landing Page */}
       <div className="sidebarHeader">
         {!isCollapsed ? (
           <>
-            <div className="sidebarTitle">
+            <a
+              href={MARKETING_LANDING_URL}
+              className="sidebarTitle"
+              title="Visit Mixu Hospital Main Website"
+              aria-label="Visit Mixu Hospital main marketing landing page"
+              style={{
+                textDecoration: 'none',
+                borderRadius: '8px',
+                padding: '4px 6px',
+                marginLeft: '-6px',
+                transition: 'background-color 0.18s ease, transform 0.18s ease',
+                cursor: 'pointer',
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.backgroundColor = 'rgba(15, 118, 110, 0.08)';
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
               <img
                 src={mixuEmblem}
-                alt="Mixu Infosystem Emblem"
+                alt="Mixu Hospital Logo"
                 style={{
                   width: '30px',
                   height: '30px',
@@ -968,7 +1063,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
                 <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)' }}>{HOSPITAL_CONFIG.name}</span>
                 <span style={{ fontSize: '10.5px', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.02em' }}>Mixu Infosystem</span>
               </div>
-            </div>
+            </a>
             <button
               type="button"
               onClick={onToggleCollapse}
@@ -981,16 +1076,35 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
           </>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', gap: '8px' }}>
-            <img
-              src={mixuEmblem}
-              alt="Mixu Infosystem Emblem"
+            <a
+              href={MARKETING_LANDING_URL}
+              title="Visit Mixu Hospital Main Website"
+              aria-label="Visit Mixu Hospital main marketing landing page"
               style={{
-                width: '32px',
-                height: '32px',
-                objectFit: 'contain',
-                borderRadius: '4px'
+                display: 'inline-flex',
+                padding: '4px',
+                borderRadius: '8px',
+                transition: 'background-color 0.18s ease',
+                cursor: 'pointer',
               }}
-            />
+              onMouseEnter={e => {
+                e.currentTarget.style.backgroundColor = 'rgba(15, 118, 110, 0.08)';
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
+              <img
+                src={mixuEmblem}
+                alt="Mixu Hospital Logo"
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  objectFit: 'contain',
+                  borderRadius: '4px'
+                }}
+              />
+            </a>
             <button
               type="button"
               onClick={onToggleCollapse}
@@ -1054,8 +1168,9 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         ))}
       </div>
 
-      {/* Sidebar Footer with Sign Out */}
-      <div className="sidebarFooter">
+      {/* Sidebar Footer with Install App (when supported) & Sign Out */}
+      <div className="sidebarFooter" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <InstallAppSidebarButton isCollapsed={isCollapsed} />
         <button 
           onClick={onLogout}
           style={{
