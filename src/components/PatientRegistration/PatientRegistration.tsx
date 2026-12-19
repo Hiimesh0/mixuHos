@@ -1276,16 +1276,19 @@ const PatientRegistration: React.FC = () => {
 
           {/* Form Element */}
           <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleFormKeyDown} noValidate>
-            {/* PART 1 & 2: Top Section — Basic Information (Structured Dynamic Grid) */}
-            <section className={styles.section} aria-label="Basic Information">
-              <h2 className={styles.sectionTitle}>Basic Information</h2>
-              <div className={styles.formGrid}>
-                {/* Row 1: Category (2) + First Name (4) + Middle Name (3) + Last Name (3) = 12 */}
-                <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-                  <label className={styles.label}>Category</label>
+            {/* Basic Information — Echo Report Box Arrangement Pattern */}
+            <section className={styles.echoSection} aria-label="Basic Information">
+              <div className={styles.echoSectionHeader}>
+                <h2 className={styles.echoSectionTitle}>Basic Information</h2>
+              </div>
+
+              {/* Row 1: Category (compact) | First Name | Middle Name | Last Name */}
+              <div className={styles.echoRow}>
+                <div className={styles.echoFieldGroup} style={{ flex: '0 0 165px' }}>
+                  <label className={styles.echoLabel}>Category :</label>
                   <select
                     name="category"
-                    className={styles.select}
+                    className={styles.echoSelect}
                     value={formData.category}
                     onChange={handleInputChange}
                     disabled={isLocked || isSubmitting}
@@ -1295,15 +1298,15 @@ const PatientRegistration: React.FC = () => {
                   </select>
                 </div>
 
-                <div className={`${styles.formGroup} ${styles.colSpan4}`}>
-                  <label className={styles.label}>
-                    First Name <span className={styles.required}>*</span>
+                <div className={styles.echoFieldGroup} style={{ flex: '1.4 1 210px' }}>
+                  <label className={styles.echoLabel}>
+                    First Name <span className={styles.required}>*</span> :
                   </label>
                   <input
                     type="text"
                     name="firstName"
                     required
-                    className={styles.input}
+                    className={styles.echoInput}
                     value={formData.firstName}
                     onChange={handleInputChange}
                     placeholder="e.g. Ramesh"
@@ -1311,12 +1314,12 @@ const PatientRegistration: React.FC = () => {
                   />
                 </div>
 
-                <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                  <label className={styles.label}>Middle Name</label>
+                <div className={styles.echoFieldGroup} style={{ flex: '1.2 1 190px' }}>
+                  <label className={styles.echoLabel}>Middle Name :</label>
                   <input
                     type="text"
                     name="middleName"
-                    className={styles.input}
+                    className={styles.echoInput}
                     value={formData.middleName}
                     onChange={handleInputChange}
                     placeholder="e.g. Kumar"
@@ -1324,35 +1327,31 @@ const PatientRegistration: React.FC = () => {
                   />
                 </div>
 
-                <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                  <label className={styles.label}>Last Name</label>
+                <div className={styles.echoFieldGroup} style={{ flex: '1.2 1 190px' }}>
+                  <label className={styles.echoLabel}>Last Name :</label>
                   <input
                     type="text"
                     name="lastName"
-                    className={styles.input}
+                    className={styles.echoInput}
                     value={formData.lastName}
                     onChange={handleInputChange}
                     placeholder="e.g. Patel"
                     disabled={isLocked || isSubmitting}
                   />
                 </div>
+              </div>
 
-                {/* Row 2: Birth Date (3) + Age Y/M/D (4) + Sex (2) + Mobile (3) = 12 */}
-                <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                  <div className={styles.labelWithHint}>
-                    <label className={styles.label}>Birth Date</label>
-                    <span
-                      className={styles.dobFormatHint}
-                      title={`Expected date format: DD-MM-YYYY (e.g. ${getTodayFormattedExample()})`}
-                    >
-                      DD-MM-YYYY
-                    </span>
-                  </div>
+              {/* Row 2: Birth Date | Age (Y/M/D) | Sex (compact) | Mobile */}
+              <div className={styles.echoRow}>
+                <div className={styles.echoFieldGroup} style={{ flex: '1 1 200px' }}>
+                  <label className={styles.echoLabel} title={`Expected format: DD-MM-YYYY (e.g. ${getTodayFormattedExample()})`}>
+                    Birth Date :
+                  </label>
                   <input
                     type="date"
                     name="birthDate"
                     max={new Date().toISOString().split('T')[0]}
-                    className={styles.input}
+                    className={styles.echoInput}
                     value={formData.birthDate}
                     onChange={handleBirthDateChange}
                     disabled={isLocked || isSubmitting}
@@ -1360,11 +1359,11 @@ const PatientRegistration: React.FC = () => {
                   />
                 </div>
 
-                <div className={`${styles.formGroup} ${styles.colSpan4}`}>
-                  <label className={styles.label}>
-                    Age (Y / M / D) <span className={styles.required}>*</span>
+                <div className={styles.echoFieldGroup} style={{ flex: '1.5 1 270px' }}>
+                  <label className={styles.echoLabel}>
+                    Age <span className={styles.required}>*</span> :
                   </label>
-                  <div className={styles.ageInputRow}>
+                  <div className={styles.ageInputRow} style={{ flex: 1 }}>
                     <div className={styles.ageField}>
                       <input
                         type="number"
@@ -1372,10 +1371,10 @@ const PatientRegistration: React.FC = () => {
                         min="0"
                         max="130"
                         required
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.age}
                         onChange={handleYearsChange}
-                        placeholder="Years"
+                        placeholder="Yrs"
                         disabled={isLocked || isSubmitting}
                       />
                       <span className={styles.ageUnitSuffix}>Yrs</span>
@@ -1386,10 +1385,10 @@ const PatientRegistration: React.FC = () => {
                         name="ageMonths"
                         min="0"
                         max="11"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.ageMonths || ''}
                         onChange={handleMonthsChange}
-                        placeholder="Months"
+                        placeholder="Mos"
                         disabled={isLocked || isSubmitting}
                       />
                       <span className={styles.ageUnitSuffix}>Mos</span>
@@ -1400,7 +1399,7 @@ const PatientRegistration: React.FC = () => {
                         name="ageDays"
                         min="0"
                         max="30"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.ageDays || ''}
                         onChange={handleDaysChange}
                         placeholder="Days"
@@ -1411,13 +1410,13 @@ const PatientRegistration: React.FC = () => {
                   </div>
                 </div>
 
-                <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-                  <label className={styles.label}>
-                    Sex <span className={styles.required}>*</span>
+                <div className={styles.echoFieldGroup} style={{ flex: '0 0 155px' }}>
+                  <label className={styles.echoLabel}>
+                    Sex <span className={styles.required}>*</span> :
                   </label>
                   <select
                     name="sex"
-                    className={styles.select}
+                    className={styles.echoSelect}
                     value={formData.sex}
                     onChange={handleInputChange}
                     disabled={isLocked || isSubmitting}
@@ -1428,30 +1427,32 @@ const PatientRegistration: React.FC = () => {
                   </select>
                 </div>
 
-                <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                  <label className={styles.label}>
-                    Mobile Number <span className={styles.required}>*</span>
+                <div className={styles.echoFieldGroup} style={{ flex: '1.1 1 200px' }}>
+                  <label className={styles.echoLabel}>
+                    Mobile <span className={styles.required}>*</span> :
                   </label>
                   <input
                     type="tel"
                     name="mobile"
                     required
-                    className={styles.input}
+                    className={styles.echoInput}
                     value={formData.mobile}
                     onChange={handleInputChange}
                     placeholder="e.g. 9876543210"
                     disabled={isLocked || isSubmitting}
                   />
                 </div>
+              </div>
 
-                {/* Row 3: Hospital Doctor (4) + Reference By (4) + Email Address (4) = 12 */}
-                <div className={`${styles.formGroup} ${styles.colSpan4}`}>
-                  <label className={styles.label}>
-                    Hospital Doctor <span className={styles.required}>*</span>
+              {/* Row 3: Hospital Doctor | Reference By | Email Address */}
+              <div className={styles.echoRow}>
+                <div className={styles.echoFieldGroup} style={{ flex: '1.4 1 250px' }}>
+                  <label className={styles.echoLabel}>
+                    Hospital Doctor <span className={styles.required}>*</span> :
                   </label>
                   <select
                     name="hospitalDoctor"
-                    className={styles.select}
+                    className={styles.echoSelect}
                     value={formData.hospitalDoctor}
                     onChange={handleInputChange}
                     disabled={isLocked || isSubmitting}
@@ -1462,16 +1463,16 @@ const PatientRegistration: React.FC = () => {
                   </select>
                 </div>
 
-                <div className={`${styles.formGroup} ${styles.colSpan4}`}>
-                  <label className={styles.label} htmlFor="referenceByInput">
-                    Reference By
+                <div className={styles.echoFieldGroup} style={{ flex: '1.4 1 250px' }}>
+                  <label className={styles.echoLabel} htmlFor="referenceByInput">
+                    Reference By :
                   </label>
                   <input
                     id="referenceByInput"
                     type="text"
                     name="referenceBy"
                     list="reference-by-suggestions"
-                    className={styles.input}
+                    className={styles.echoInput}
                     value={formData.referenceBy}
                     onChange={handleInputChange}
                     placeholder="Referring doctor, person, or organization"
@@ -1486,12 +1487,12 @@ const PatientRegistration: React.FC = () => {
                   </datalist>
                 </div>
 
-                <div className={`${styles.formGroup} ${styles.colSpan4}`}>
-                  <label className={styles.label}>Email Address</label>
+                <div className={styles.echoFieldGroup} style={{ flex: '1.2 1 230px' }}>
+                  <label className={styles.echoLabel}>Email :</label>
                   <input
                     type="email"
                     name="email"
-                    className={styles.input}
+                    className={styles.echoInput}
                     value={formData.email}
                     onChange={handleInputChange}
                     placeholder="e.g. patient@example.com"
@@ -1525,12 +1526,12 @@ const PatientRegistration: React.FC = () => {
               </button>
               {isDemographicsOpen && (
                 <div className={styles.collapsibleBody}>
-                  <div className={styles.formGrid}>
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                      <label className={styles.label}>Religion</label>
+                  <div className={styles.echoRow}>
+                    <div className={styles.echoFieldGroup} style={{ flex: '1 1 180px' }}>
+                      <label className={styles.echoLabel}>Religion :</label>
                       <select
                         name="religion"
-                        className={styles.select}
+                        className={styles.echoSelect}
                         value={formData.religion}
                         onChange={handleInputChange}
                         disabled={isLocked || isSubmitting}
@@ -1544,11 +1545,11 @@ const PatientRegistration: React.FC = () => {
                       </select>
                     </div>
 
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                      <label className={styles.label}>Marital Status</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '1 1 200px' }}>
+                      <label className={styles.echoLabel}>Marital Status :</label>
                       <select
                         name="maritalStatus"
-                        className={styles.select}
+                        className={styles.echoSelect}
                         value={formData.maritalStatus}
                         onChange={handleInputChange}
                         disabled={isLocked || isSubmitting}
@@ -1561,15 +1562,15 @@ const PatientRegistration: React.FC = () => {
                       </select>
                     </div>
 
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                      <label className={styles.label}>Weight (kg)</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '0.8 1 160px' }}>
+                      <label className={styles.echoLabel}>Weight (kg) :</label>
                       <input
                         type="number"
                         name="weight"
                         step="0.1"
                         min="0"
                         max="300"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.weight}
                         onChange={handleInputChange}
                         placeholder="e.g. 70"
@@ -1577,14 +1578,14 @@ const PatientRegistration: React.FC = () => {
                       />
                     </div>
 
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                      <label className={styles.label}>Height (cm)</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '0.8 1 160px' }}>
+                      <label className={styles.echoLabel}>Height (cm) :</label>
                       <input
                         type="number"
                         name="height"
                         min="0"
                         max="250"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.height}
                         onChange={handleInputChange}
                         placeholder="e.g. 175"
@@ -1617,58 +1618,59 @@ const PatientRegistration: React.FC = () => {
                 </div>
               </button>
               {isAddressOpen && (
-                <div className={styles.collapsibleBody}>
-                  <div className={styles.formGrid}>
-                    <div className={`${styles.formGroup} ${styles.colSpan12}`}>
-                      <label className={styles.label}>Street Address</label>
+                <div className={styles.collapsibleBody} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div className={styles.echoRow}>
+                    <div className={styles.echoFieldGroup} style={{ flex: '1 1 100%' }}>
+                      <label className={styles.echoLabel}>Street Address :</label>
                       <input
                         type="text"
                         name="streetAddress"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.streetAddress}
                         onChange={handleInputChange}
                         placeholder="House/Flat No, Street, Landmark"
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan4}`}>
-                      <label className={styles.label}>City</label>
+                  </div>
+                  <div className={styles.echoRow}>
+                    <div className={styles.echoFieldGroup} style={{ flex: '1.2 1 200px' }}>
+                      <label className={styles.echoLabel}>City :</label>
                       <input
                         type="text"
                         name="city"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.city}
                         onChange={handleInputChange}
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan4}`}>
-                      <label className={styles.label}>State</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '1.2 1 200px' }}>
+                      <label className={styles.echoLabel}>State :</label>
                       <input
                         type="text"
                         name="state"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.state}
                         onChange={handleInputChange}
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-                      <label className={styles.label}>PIN Code</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '0 0 185px' }}>
+                      <label className={styles.echoLabel}>PIN Code :</label>
                       <input
                         type="text"
                         name="pinCode"
                         pattern="[0-9]{6}"
                         maxLength={6}
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.pinCode}
                         onChange={handleInputChange}
                         placeholder="395001"
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-                      <label className={styles.label}>SMS Alerts</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '0 0 auto' }}>
                       <div className={styles.autoSmsInlineBox}>
                         <input
                           type="checkbox"
@@ -1710,95 +1712,97 @@ const PatientRegistration: React.FC = () => {
                 </div>
               </button>
               {isOtherOpen && (
-                <div className={styles.collapsibleBody}>
-                  <div className={styles.formGrid}>
-                    <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-                      <label className={styles.label}>Estimate</label>
+                <div className={styles.collapsibleBody} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div className={styles.echoRow}>
+                    <div className={styles.echoFieldGroup} style={{ flex: '0.8 1 160px' }}>
+                      <label className={styles.echoLabel}>Estimate :</label>
                       <input
                         type="text"
                         name="estimate"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.estimate}
                         onChange={handleInputChange}
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                      <label className={styles.label}>Aadhar No</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '1.1 1 210px' }}>
+                      <label className={styles.echoLabel}>Aadhar No :</label>
                       <input
                         type="text"
                         name="aadharNo"
                         maxLength={14}
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.aadharNo}
                         onChange={handleInputChange}
                         placeholder="XXXX-XXXX-XXXX"
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-                      <label className={styles.label}>PAN No</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '0.9 1 175px' }}>
+                      <label className={styles.echoLabel}>PAN No :</label>
                       <input
                         type="text"
                         name="panNo"
                         maxLength={10}
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.panNo}
                         onChange={handleInputChange}
                         placeholder="ABCDE1234F"
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                      <label className={styles.label}>Mediclaim</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '1 1 190px' }}>
+                      <label className={styles.echoLabel}>Mediclaim :</label>
                       <input
                         type="text"
                         name="mediclaim"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.mediclaim}
                         onChange={handleInputChange}
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan2}`}>
-                      <label className={styles.label}>Membership ID</label>
+                  </div>
+                  <div className={styles.echoRow}>
+                    <div className={styles.echoFieldGroup} style={{ flex: '0.9 1 180px' }}>
+                      <label className={styles.echoLabel}>Membership ID :</label>
                       <input
                         type="text"
                         name="membershipId"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.membershipId}
                         onChange={handleInputChange}
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan3}`}>
-                      <label className={styles.label}>Employee ID</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '0.9 1 180px' }}>
+                      <label className={styles.echoLabel}>Employee ID :</label>
                       <input
                         type="text"
                         name="employeeId"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.employeeId}
                         onChange={handleInputChange}
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan4}`}>
-                      <label className={styles.label}>Company Name</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '1.2 1 220px' }}>
+                      <label className={styles.echoLabel}>Company :</label>
                       <input
                         type="text"
                         name="companyName"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.companyName}
                         onChange={handleInputChange}
                         disabled={isLocked || isSubmitting}
                       />
                     </div>
-                    <div className={`${styles.formGroup} ${styles.colSpan5}`}>
-                      <label className={styles.label}>Remark</label>
+                    <div className={styles.echoFieldGroup} style={{ flex: '1.5 1 250px' }}>
+                      <label className={styles.echoLabel}>Remark :</label>
                       <input
                         type="text"
                         name="remark"
-                        className={styles.input}
+                        className={styles.echoInput}
                         value={formData.remark}
                         onChange={handleInputChange}
                         disabled={isLocked || isSubmitting}
