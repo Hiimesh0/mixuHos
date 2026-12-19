@@ -798,23 +798,27 @@ const AllPatientHistory: React.FC = () => {
 
       {/* Global Fixed Bottom Action Bar */}
       <GlobalBottomActionBar
-        extraActions={[
-          {
-            key: 'refresh-history',
-            label: isLoading ? 'Refreshing...' : 'Refresh Directory',
-            icon: <RefreshCw size={15} />,
-            variant: 'secondary',
-            onClick: loadPatientDatabase,
-            disabled: isLoading,
-          },
-          {
-            key: 'new-reg',
-            label: 'New Registration',
-            icon: <UserPlus size={15} />,
-            variant: 'primary',
-            onClick: () => navigate('/patient-registration'),
-          },
-        ]}
+        extraActions={
+          <>
+            <button
+              type="button"
+              className={styles.btnSecondary}
+              onClick={loadPatientDatabase}
+              disabled={isLoading}
+            >
+              <RefreshCw size={15} />
+              <span>{isLoading ? 'Refreshing...' : 'Refresh Directory'}</span>
+            </button>
+            <button
+              type="button"
+              className={styles.btnPrimary}
+              onClick={() => navigate('/patient-registration')}
+            >
+              <UserPlus size={15} />
+              <span>New Registration</span>
+            </button>
+          </>
+        }
         statusMessage={`Showing ${filteredPatients.length} of ${patients.length} patients • Today IST: ${stats.todayCount}`}
       />
     </div>

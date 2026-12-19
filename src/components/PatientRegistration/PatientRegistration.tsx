@@ -2589,90 +2589,98 @@ const PatientRegistration: React.FC = () => {
         onCancel={!isLocked ? (isEditMode ? handleCancelEdit : handleResetForm) : undefined}
         cancelLabel={isEditMode ? 'Cancel Edit' : 'Clear Form'}
         extraActions={
-          isLocked
-            ? [
-              {
-                key: 'bill',
-                label: 'Bill',
-                icon: <Receipt size={15} />,
-                variant: 'secondary' as const,
-                onClick: handleBillButtonClick,
-                disabled: isGeneratingBill,
-              },
-              {
-                key: 'sticker',
-                label: 'Sticker',
-                icon: <Printer size={15} />,
-                variant: 'secondary' as const,
-                onClick: handlePrintSticker,
-                disabled: isPrintingSticker,
-              },
-              {
-                key: 'reporting-history',
-                label: 'Reporting History',
-                icon: <History size={15} />,
-                variant: 'secondary' as const,
-                onClick: () => loadedSavedPatient && setReportingHistoryPatient(loadedSavedPatient),
-              },
-              {
-                key: 'past-timeline',
-                label: 'Past Timeline',
-                icon: <ExternalLink size={15} />,
-                variant: 'secondary' as const,
-                onClick: () =>
+          isLocked ? (
+            <>
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnBill}`}
+                onClick={handleBillButtonClick}
+                disabled={isGeneratingBill}
+              >
+                <Receipt size={15} />
+                <span>Bill</span>
+              </button>
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnPrintSticker}`}
+                onClick={handlePrintSticker}
+                disabled={isPrintingSticker}
+              >
+                <Printer size={15} />
+                <span>Sticker</span>
+              </button>
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnSecondary}`}
+                onClick={() => loadedSavedPatient && setReportingHistoryPatient(loadedSavedPatient)}
+              >
+                <History size={15} />
+                <span>Reporting History</span>
+              </button>
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnSecondary}`}
+                onClick={() =>
                   navigate(
                     formData.uhid
                       ? `/patient-past-info?id=${encodeURIComponent(formData.uhid)}`
                       : '/patient-past-info'
-                  ),
-              },
-              {
-                key: 'new-reg',
-                label: 'New Registration',
-                icon: <Plus size={15} />,
-                variant: 'primary' as const,
-                onClick: handleSwitchToCreateMode,
-              },
-            ]
-            : isEditMode
-              ? [
-                {
-                  key: 'bill',
-                  label: 'Bill',
-                  icon: <Receipt size={15} />,
-                  variant: 'secondary' as const,
-                  onClick: handleBillButtonClick,
-                  disabled: isGeneratingBill,
-                },
-                {
-                  key: 'sticker',
-                  label: 'Sticker',
-                  icon: <Printer size={15} />,
-                  variant: 'secondary' as const,
-                  onClick: handlePrintSticker,
-                  disabled: isPrintingSticker,
-                },
-                ...(loadedSavedPatient
-                  ? [
-                    {
-                      key: 'reporting-history',
-                      label: 'Reporting History',
-                      icon: <History size={15} />,
-                      variant: 'secondary' as const,
-                      onClick: () => setReportingHistoryPatient(loadedSavedPatient),
-                    },
-                  ]
-                  : []),
-              ]
-              : [
-                {
-                  key: 'all-history',
-                  label: `All Patient History (${lookupPatients.length})`,
-                  icon: <Users size={15} />,
-                  variant: 'secondary' as const,
-                  onClick: () => navigate('/all-patient-history'),
-                },
-              ]
+                  )
+                }
+              >
+                <ExternalLink size={15} />
+                <span>Past Timeline</span>
+              </button>
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnNewRegistration}`}
+                onClick={handleSwitchToCreateMode}
+              >
+                <Plus size={15} />
+                <span>New Registration</span>
+              </button>
+            </>
+          ) : isEditMode ? (
+            <>
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnBill}`}
+                onClick={handleBillButtonClick}
+                disabled={isGeneratingBill}
+              >
+                <Receipt size={15} />
+                <span>Bill</span>
+              </button>
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnPrintSticker}`}
+                onClick={handlePrintSticker}
+                disabled={isPrintingSticker}
+              >
+                <Printer size={15} />
+                <span>Sticker</span>
+              </button>
+              {loadedSavedPatient && (
+                <button
+                  type="button"
+                  className={`${styles.btn} ${styles.btnSecondary}`}
+                  onClick={() => setReportingHistoryPatient(loadedSavedPatient)}
+                >
+                  <History size={15} />
+                  <span>Reporting History</span>
+                </button>
+              )}
+            </>
+          ) : (
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnSecondary}`}
+              onClick={() => navigate('/all-patient-history')}
+            >
+              <Users size={15} />
+              <span>All Patient History ({lookupPatients.length})</span>
+            </button>
+          )
         }
         statusMessage={
           formData.uhid
