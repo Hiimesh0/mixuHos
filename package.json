@@ -1,8 +1,9 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "main": "electron/main.cjs",
   "homepage": "https://Hiimesh0.github.io/mixuHos",
   "scripts": {
     "predeploy": "npm run build",
@@ -10,7 +11,47 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "electron:start": "electron .",
+    "electron:build": "node -e \"process.env.ELECTRON_BUILD='1'; require('child_process').execSync('npx vite build', {stdio:'inherit'})\" && npx electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.mixu.hospital",
+    "productName": "Mixu Hospital",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "public/favicon.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!__pycache__/**",
+          "!**/__pycache__/**",
+          "!*.pyc"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "public/icon-512x512.png"
+    },
+    "nsis": {
+      "artifactName": "MixuHospital-Setup.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mixu Hospital"
+    }
   },
   "dependencies": {
     "@zxing/library": "^0.23.0",
@@ -28,6 +69,8 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "gh-pages": "^6.3.0",
     "oxlint": "^1.81.0",
     "typescript": "~6.0.2",

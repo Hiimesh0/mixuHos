@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: process.env.VERCEL ? '/' : '/mixuHos/',
+  base: process.env.ELECTRON_BUILD ? './' : (process.env.VERCEL ? '/' : '/mixuHos/'),
   server: {
     proxy: {
       '/api': {

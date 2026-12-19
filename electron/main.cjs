@@ -1,0 +1,169 @@
+const { app, BrowserWindow, shell } = require('electron');
+const path = require('path');
+const http = require('http');
+const { spawn } = require('child_process');
+const fs = require('fs');
+
+let mainWindow = null;
+let djangoProcess = null;
+let startedBackendHere = false;
+
+const BACKEND_HOST = '127.0.0.1';
+const BACKEND_PORT = 8000;
+const BACKEND_CHECK_URL = `http://${BACKEND_HOST}:${BACKEND_PORT}/api/patients/`;
+
+function checkBackendAlive() {
+  return new Promise((resolve) => {
+    const req = http.get(BACKEND_CHECK_URL, { timeout: 1500 }, (res) => {
+      res.resume();
+      resolve(res.statusCode >= 200 && res.statusCode < 500);
+    });
+    req.on('error', () => resolve(false));
+    req.on('timeout', () => {
+      req.destroy();
+      resolve(false);
+    });
+  });
+}
+
+function resolveBackendDir() {
+  const candidates = [
+    path.join(process.resourcesPath, 'backend'),
+    path.resolve(__dirname, '../../backend'),
+    path.resolve(__dirname, '../backend'),
+  ];
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, 'manage.py'))) {
+      return dir;
+    }
+  }
+  return null;
+}
+
+async function ensureBackendRunning() {
+  if (await checkBackendAlive()) {
+    return true;
+  }
+
+  const backendDir = resolveBackendDir();
+  if (!backendDir) {
+    return false;
+  }
+
+  djangoProcess = spawn(
+    'python',
+    ['manage.py', 'runserver', `${BACKEND_HOST}:${BACKEND_PORT}`, '--noreload'],
+    {
+      cwd: backendDir,
+      windowsHide: true,
+      stdio: 'ignore',
+    }
+  );
+  startedBackendHere = true;
+
+  djangoProcess.on('exit', () => {
+    djangoProcess = null;
+  });
+
+  // Poll up to 12 seconds for Django to become ready
+  for (let i = 0; i < 24; i++) {
+    if (await checkBackendAlive()) {
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return false;
+}
+
+function stopOwnedBackend() {
+  if (startedBackendHere && djangoProcess && !djangoProcess.killed) {
+    try {
+      if (process.platform === 'win32') {
+        spawn('taskkill', ['/pid', String(djangoProcess.pid), '/f', '/t'], {
+          windowsHide: true,
+          stdio: 'ignore',
+        });
+      } else {
+        djangoProcess.kill('SIGTERM');
+      }
+    } catch {
+      // Ignore cleanup errors
+    }
+    djangoProcess = null;
+  }
+}
+
+function createMainWindow() {
+  const iconPath = path.join(__dirname, '../public/favicon.ico');
+
+  mainWindow = new BrowserWindow({
+    width: 1400,
+    height: 900,
+    minWidth: 1024,
+    minHeight: 680,
+    title: 'Mixu Hospital',
+    icon: fs.existsSync(iconPath) ? iconPath : undefined,
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.show();
+  });
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url);
+    return { action: 'deny' };
+  });
+
+  const devUrl = process.env.VITE_DEV_SERVER_URL;
+  if (devUrl) {
+    mainWindow.loadURL(devUrl);
+  } else {
+    const indexPath = path.join(__dirname, '../dist/index.html');
+    mainWindow.loadFile(indexPath);
+  }
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+}
+
+// Enforce single instance so launching repeatedly focuses existing window & avoids duplicate backends
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+
+  app.whenReady().then(async () => {
+    await ensureBackendRunning();
+    createMainWindow();
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) {
+        createMainWindow();
+      }
+    });
+  });
+
+  app.on('window-all-closed', () => {
+    stopOwnedBackend();
+    if (process.platform !== 'darwin') {
+      app.quit();
+    }
+  });
+
+  app.on('will-quit', () => {
+    stopOwnedBackend();
+  });
+}
