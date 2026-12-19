@@ -1373,9 +1373,9 @@ const PatientRegistration: React.FC = () => {
                 </div>
               </div>
 
-              {/* Row 2: Birth Date | Age (Y/M/D) | Sex (compact) | Mobile */}
+              {/* Row 2: Birth Date | Age (Years) | Sex | Mobile */}
               <div className={styles.echoRow}>
-                <div className={styles.echoFieldGroup} style={{ flex: '1 1 200px' }}>
+                <div className={styles.echoFieldGroup} style={{ flex: '1.2 1 240px' }}>
                   <label className={styles.echoLabel} title={`Expected format: DD-MM-YYYY (e.g. ${getTodayFormattedExample()})`}>
                     Birth Date :
                   </label>
@@ -1391,58 +1391,28 @@ const PatientRegistration: React.FC = () => {
                   />
                 </div>
 
-                <div className={styles.echoFieldGroup} style={{ flex: '1.5 1 270px' }}>
+                <div className={styles.echoFieldGroup} style={{ flex: '0.8 1 160px' }}>
                   <label className={styles.echoLabel}>
                     Age <span className={styles.required}>*</span> :
                   </label>
-                  <div className={styles.ageInputRow} style={{ flex: 1 }}>
-                    <div className={styles.ageField}>
-                      <input
-                        type="number"
-                        name="age"
-                        min="0"
-                        max="130"
-                        required
-                        className={styles.echoInput}
-                        value={formData.age}
-                        onChange={handleYearsChange}
-                        placeholder="Yrs"
-                        disabled={isLocked || isSubmitting}
-                      />
-                      <span className={styles.ageUnitSuffix}>Yrs</span>
-                    </div>
-                    <div className={styles.ageField}>
-                      <input
-                        type="number"
-                        name="ageMonths"
-                        min="0"
-                        max="11"
-                        className={styles.echoInput}
-                        value={formData.ageMonths || ''}
-                        onChange={handleMonthsChange}
-                        placeholder="Mos"
-                        disabled={isLocked || isSubmitting}
-                      />
-                      <span className={styles.ageUnitSuffix}>Mos</span>
-                    </div>
-                    <div className={styles.ageField}>
-                      <input
-                        type="number"
-                        name="ageDays"
-                        min="0"
-                        max="30"
-                        className={styles.echoInput}
-                        value={formData.ageDays || ''}
-                        onChange={handleDaysChange}
-                        placeholder="Days"
-                        disabled={isLocked || isSubmitting}
-                      />
-                      <span className={styles.ageUnitSuffix}>Days</span>
-                    </div>
+                  <div className={styles.ageField} style={{ flex: 1 }}>
+                    <input
+                      type="number"
+                      name="age"
+                      min="0"
+                      max="130"
+                      required
+                      className={styles.echoInput}
+                      value={formData.age}
+                      onChange={handleYearsChange}
+                      placeholder="Years"
+                      disabled={isLocked || isSubmitting}
+                    />
+                    <span className={styles.ageUnitSuffix}>Yrs</span>
                   </div>
                 </div>
 
-                <div className={styles.echoFieldGroup} style={{ flex: '0 0 155px' }}>
+                <div className={styles.echoFieldGroup} style={{ flex: '0.8 1 170px' }}>
                   <label className={styles.echoLabel}>
                     Sex <span className={styles.required}>*</span> :
                   </label>
@@ -1459,7 +1429,7 @@ const PatientRegistration: React.FC = () => {
                   </select>
                 </div>
 
-                <div className={styles.echoFieldGroup} style={{ flex: '1.1 1 200px' }}>
+                <div className={styles.echoFieldGroup} style={{ flex: '1.4 1 250px' }}>
                   <label className={styles.echoLabel}>
                     Mobile <span className={styles.required}>*</span> :
                   </label>
