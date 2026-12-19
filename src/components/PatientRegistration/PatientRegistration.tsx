@@ -150,6 +150,34 @@ const PatientRegistration: React.FC = () => {
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [isLocked, setIsLocked] = useState<boolean>(false);
+  const [showLockedBanner, setShowLockedBanner] = useState<boolean>(false);
+  const [isLockedBannerFading, setIsLockedBannerFading] = useState<boolean>(false);
+
+  // Auto-hide "Patient Registered — Record Locked" banner after 5 seconds without unlocking the record
+  useEffect(() => {
+    if (!isLocked) {
+      setShowLockedBanner(false);
+      setIsLockedBannerFading(false);
+      return;
+    }
+
+    setShowLockedBanner(true);
+    setIsLockedBannerFading(false);
+
+    const fadeTimer = window.setTimeout(() => {
+      setIsLockedBannerFading(true);
+    }, 4650);
+
+    const hideTimer = window.setTimeout(() => {
+      setShowLockedBanner(false);
+      setIsLockedBannerFading(false);
+    }, 5000);
+
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [isLocked, loadedSavedPatient?.uhid, editId]);
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isPrintingSticker, setIsPrintingSticker] = useState<boolean>(false);
@@ -1225,9 +1253,13 @@ const PatientRegistration: React.FC = () => {
       {/* Main Registration Layout (100% Full Width) */}
       <div className={styles.formContainerWrapper}>
         <div className={styles.formMain}>
-          {/* Patient Record Locked Banner */}
-          {isLocked && (
-            <div className={styles.lockedRecordBanner}>
+          {/* Patient Record Locked Banner (Auto-hides after 5s; record remains locked) */}
+          {isLocked && showLockedBanner && (
+            <div
+              className={`${styles.lockedRecordBanner} ${
+                isLockedBannerFading ? styles.lockedRecordBannerClosing : ''
+              }`}
+            >
               <div className={styles.lockedBannerLeft}>
                 <Lock size={22} className={styles.lockedBannerIcon} />
                 <div>
