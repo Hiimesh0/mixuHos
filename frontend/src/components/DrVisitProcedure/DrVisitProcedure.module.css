@@ -1,0 +1,286 @@
+.pageContainer {
+  padding: 24px 32px;
+  max-width: 1500px;
+  margin: 0 auto;
+  font-family: 'Inter', sans-serif;
+  color: var(--text-main);
+}
+
+/* Header */
+.topHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.pageTitle {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.closeBtn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.closeBtn:hover {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+}
+
+/* Context & Actions Bar */
+.contextBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.patientContext {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.contextBlock {
+  background-color: var(--bg-color);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.contextBlockName {
+  color: var(--primary-hover);
+  background-color: var(--primary-soft);
+  border-color: var(--primary-soft);
+}
+
+.topActionGroup {
+  display: flex;
+  gap: 12px;
+}
+
+/* Common Buttons */
+.primaryBtn {
+  height: 38px;
+  padding: 0 20px;
+  background-color: var(--primary);
+  color: var(--surface);
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s;
+}
+
+.primaryBtn:hover {
+  background-color: var(--primary-hover);
+}
+
+.secondaryBtn {
+  height: 38px;
+  padding: 0 20px;
+  background-color: var(--surface);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+
+.secondaryBtn:hover:not(:disabled) {
+  background-color: var(--bg-color);
+  border-color: var(--border);
+}
+
+.secondaryBtn:disabled {
+  color: var(--text-muted);
+  background-color: var(--bg-color);
+  cursor: not-allowed;
+}
+
+/* Entry Form Card */
+.formCard {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); /* Slightly elevated to show it's active */
+  position: relative;
+}
+
+.formCardHeader {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px 24px;
+}
+
+.col2 { grid-column: span 2; }
+.col3 { grid-column: span 3; }
+.col4 { grid-column: span 4; }
+.col5 { grid-column: span 5; }
+.col6 { grid-column: span 6; }
+.col8 { grid-column: span 8; }
+.col12 { grid-column: span 12; }
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.input, .select {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--surface);
+  color: var(--text-main);
+  font-size: 13px;
+  outline: none;
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.input:focus, .select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bg-color);
+}
+
+/* Table Area */
+.tableCard {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  overflow: hidden;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.dataTable th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-color);
+}
+
+.dataTable td {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--bg-color);
+}
+
+.dataTable tbody tr:hover {
+  background-color: var(--bg-color);
+}
+
+.dataTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.emptyState {
+  padding: 48px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (TABLET & MOBILE)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .pageContainer { padding: 16px 20px; }
+  .col2, .col3, .col4 { grid-column: span 6; }
+}
+
+@media (max-width: 768px) {
+  .pageContainer { padding: 12px 14px; gap: 16px; }
+  .formCard, .mainSection, .section { padding: 16px; gap: 16px; }
+  .header, .topHeader { flex-direction: column; align-items: stretch; gap: 12px; padding-bottom: 12px; }
+  .col2, .col3, .col4, .col5, .col6, .col8, .col12 { grid-column: span 12 !important; width: 100% !important; }
+  .formGrid { grid-template-columns: 1fr !important; gap: 12px !important; }
+  .contextBar { flex-direction: column !important; align-items: stretch !important; gap: 12px !important; min-width: 0 !important; width: 100% !important; }
+  .patientContext, .topActionGroup { flex-wrap: wrap !important; width: 100% !important; gap: 8px !important; }
+  .topActionGroup > button { flex: 1 1 auto !important; }
+  .fieldGroup, .fieldGroupHorizontal, .formRow, .inputWithUnit { flex-direction: column !important; align-items: stretch !important; gap: 6px !important; width: 100% !important; min-width: 0 !important; }
+  .label { width: auto !important; min-width: 0 !important; text-align: left !important; white-space: normal !important; padding-top: 0 !important; }
+  .contextBlock, .contextBlockName { max-width: 100% !important; width: 100% !important; min-width: 0 !important; }
+  .input, .select, .textarea { width: 100% !important; min-height: 38px; }
+  .tableWrapper, .tableSection, .tableContainer { overflow-x: auto !important; width: 100% !important; max-width: 100% !important; -webkit-overflow-scrolling: touch !important; }
+  .dataTable, table { min-width: 540px !important; width: 100% !important; }
+}
+
+@media (max-width: 480px) {
+  .pageContainer { padding: 10px; gap: 12px; }
+  .formCard, .mainSection, .section { padding: 12px; gap: 12px; }
+}

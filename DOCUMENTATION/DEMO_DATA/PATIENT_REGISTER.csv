@@ -1,0 +1,31 @@
+UHID,Name,Age,Sex,Category,Doctor,Mobile,City,Scenario
+UHID-1030,Imran Khan,50,Male,Emergency,Dr. Meera Iyer,9000010030,SURAT,Fever and viral symptoms
+UHID-1029,Aarti Gokhale,32,Female,NEW,Dr. Aarav Kulkarni,9000010029,DELHI,Dengue-like symptoms
+UHID-1028,Prakash Kulkarni,45,Male,Returning,Dr. Rohan Menon,9000010028,BENGALURU,Respiratory infection
+UHID-1027,Shanta Rao,64,Female,IPD,Dr. Aarav Kulkarni,9000010027,PUNE,Asthma
+UHID-1026,Mohan Sinha,69,Male,IPD,Dr. Meera Iyer,9000010026,MUMBAI,Hypertension
+UHID-1025,Ramesh Jain,54,Male,IPD,Dr. Vikramaditya Rathore,9000010025,AHMEDABAD,Type 2 diabetes
+UHID-1024,Karan Malhotra,25,Male,Emergency,Dr. Vikramaditya Rathore,9000010024,SURAT,Chest pain requiring evaluation
+UHID-1023,Nitin Chauhan,38,Male,NEW,Dr. Aarav Kulkarni,9000010023,DELHI,Gastritis
+UHID-1022,Diya Bansal,11,Female,NEW,Dr. Ananya Chatterjee,9000010022,BENGALURU,Abdominal pain
+UHID-1021,Vihaan Gupta,6,Male,OPD,Dr. Ananya Chatterjee,9000010021,PUNE,Kidney stone symptoms
+UHID-1020,Sneha Kamble,26,Female,OPD,Dr. Kavita Deshmukh,9000010020,MUMBAI,Urinary tract infection
+UHID-1019,Gaurav Tiwari,41,Male,IPD,Dr. Aarav Kulkarni,9000010019,AHMEDABAD,Migraine
+UHID-1018,Aarav Mehta,15,Male,OPD,Dr. Ananya Chatterjee,9000010018,SURAT,Back pain
+UHID-1017,Vikram Shetty,33,Male,NEW,Dr. Rohan Menon,9000010017,DELHI,Joint pain
+UHID-1016,Anjali Das,22,Female,OPD,Dr. Aarav Kulkarni,9000010016,BENGALURU,Thyroid disorder
+UHID-1015,Pooja Bhatia,36,Female,Chronic,Dr. Aarav Kulkarni,9000010015,PUNE,Anemia
+UHID-1014,Kamala Agarwal,66,Female,Chronic,Dr. Vikramaditya Rathore,9000010014,MUMBAI,Skin infection
+UHID-1013,Rajesh Mishra,49,Male,Returning,Dr. Vikramaditya Rathore,9000010013,AHMEDABAD,Gastroenteritis
+UHID-1012,Kiran Desai,27,Female,Returning,Dr. Aarav Kulkarni,9000010012,SURAT,Dehydration
+UHID-1011,Sunita Pawar,29,Female,OPD,Dr. Aarav Kulkarni,9000010011,DELHI,Pregnancy-related outpatient assessment
+UHID-1010,Deepak Kulkarni,43,Male,IPD,Dr. Rohan Menon,9000010010,BENGALURU,Pediatric fever
+UHID-1009,Arjun Gill,39,Male,IPD,Dr. Rohan Menon,9000010009,PUNE,Ear infection
+UHID-1008,Neha Joshi,31,Female,OPD,Dr. Aarav Kulkarni,9000010008,MUMBAI,Eye infection
+UHID-1007,Harish Verma,61,Male,IPD,Dr. Meera Iyer,9000010007,AHMEDABAD,Injury requiring assessment
+UHID-1006,Lakshmi Subramanian,52,Female,Chronic,Dr. Aarav Kulkarni,9000010006,SURAT,Suspected fracture
+UHID-1005,Mahesh Patel,58,Male,Chronic,Dr. Aarav Kulkarni,9000010005,DELHI,Chronic cardiac follow-up
+UHID-1004,Fatima Siddiqui,24,Female,Chronic,Dr. Aarav Kulkarni,9000010004,BENGALURU,Chronic kidney disease follow-up
+UHID-1003,Suresh Reddy,46,Male,OPD,Dr. Aarav Kulkarni,9000010003,PUNE,Post-operative follow-up
+UHID-1002,Priya Nair,34,Female,OPD,Dr. Aarav Kulkarni,9000010002,MUMBAI,General health check-up
+UHID-1001,Rohan Sharma,28,Male,NEW,Dr. Aarav Kulkarni,9000010001,AHMEDABAD,Emergency assessment for acute symptoms

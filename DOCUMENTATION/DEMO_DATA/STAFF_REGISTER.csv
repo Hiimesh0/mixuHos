@@ -1,0 +1,24 @@
+EmployeeID,FullName,RoleID,Department,Shift,Phone,Email,Username
+DOC-001,Dr. Aarav Kulkarni,doctor,Internal Medicine,Morning,9000001001,aarav.kulkarni@example.test,demo_dr_1
+DOC-002,Dr. Meera Iyer,doctor,Cardiology,Morning,9000001002,meera.iyer@example.test,demo_dr_2
+DOC-003,Dr. Vikramaditya Rathore,doctor,Orthopedics,Evening,9000001003,vikram.rathore@example.test,demo_dr_3
+DOC-004,Dr. Ananya Chatterjee,doctor,Pediatrics,Morning,9000001004,ananya.chatterjee@example.test,demo_dr_4
+DOC-005,Dr. Kavita Deshmukh,doctor,Obstetrics & Gynecology,Evening,9000001005,kavita.deshmukh@example.test,demo_dr_5
+DOC-006,Dr. Rohan Menon,doctor,Surgery,On-Call,9000001006,rohan.menon@example.test,demo_dr_6
+EMP-101,Ritika Joshi,receptionist,Front Office,Morning,9000002101,ritika.joshi@example.test,demo_rec_1
+EMP-102,Sandeep Kulkarni,receptionist,Front Office,Evening,9000002102,sandeep.kulkarni@example.test,demo_rec_2
+EMP-103,Nisha Patel,receptionist,Emergency Desk,Night,9000002103,nisha.patel@example.test,demo_rec_3
+EMP-201,Sister Mary Thomas,nurse,ICU,Morning,9000002201,mary.thomas@example.test,demo_nurse_1
+EMP-202,Sister Jyoti Verma,nurse,General Ward,Evening,9000002202,jyoti.verma@example.test,demo_nurse_2
+EMP-203,Sister Kavya Nair,nurse,Surgical Ward,Night,9000002203,kavya.nair@example.test,demo_nurse_3
+EMP-204,Brother Manoj Das,nurse,Emergency,Morning,9000002204,manoj.das@example.test,demo_nurse_4
+EMP-301,Amitabh Sen,lab_technician,Pathology Lab,Morning,9000002301,amitabh.sen@example.test,demo_lab_1
+EMP-302,Farhan Qureshi,lab_technician,Microbiology Lab,Evening,9000002302,farhan.qureshi@example.test,demo_lab_2
+EMP-401,Nikhil Bansal,pharmacist,Main Pharmacy,Morning,9000002401,nikhil.bansal@example.test,demo_pharm_1
+EMP-402,Shruti Iyer,pharmacist,IPD Pharmacy,Evening,9000002402,shruti.iyer@example.test,demo_pharm_2
+EMP-501,Rakesh Tiwari,billing_cashier,OPD Billing,Morning,9000002501,rakesh.tiwari@example.test,demo_bill_1
+EMP-502,Pallavi Deshpande,billing_cashier,IPD Billing,Evening,9000002502,pallavi.deshpande@example.test,demo_bill_2
+EMP-601,CA Vivek Agarwal,accountant,Accounts & Finance,Morning,9000002601,vivek.agarwal@example.test,demo_acct_1
+EMP-701,Prashant Nair,inventory_manager,Central Store,Morning,9000002701,prashant.nair@example.test,demo_inv_1
+EMP-801,Dr. Sunanda Rao,hospital_admin,Hospital Administration,Morning,9000002801,sunanda.rao@example.test,demo_hadmin_1
+EMP-901,Kunal Sharma,it_admin,IT & Systems,Morning,9000002901,kunal.sharma@example.test,demo_it_1

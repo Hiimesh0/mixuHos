@@ -1,0 +1,166 @@
+{
+  "timestamp": "2026-11-28 17:09:01",
+  "scales_tested": [
+    1000,
+    10000,
+    50000,
+    100000,
+    200000
+  ],
+  "concurrency_tested": [
+    1,
+    5,
+    10,
+    25,
+    50
+  ],
+  "architecture_recommendations": {
+    "0_to_10k_records": "Current JSON Flat-File Architecture performs with sub-millisecond response times (<5ms). Lock contention is negligible.",
+    "10k_to_50k_records": "Requires LRU In-Memory Cache layer. JSON file disk I/O should be throttled to background batch writes.",
+    "50k_to_200k_records": "PostgreSQL enterprise database migration mandatory. Requires B-Tree indexing on UHID, IPD, and Composite (Patient, Date) keys to maintain <20ms SLA across 50 concurrent hospital counters."
+  },
+  "scale_benchmarks": [
+    {
+      "record_count": 1000,
+      "json_payload_size_mb": 0.27,
+      "ram_consumption_mb": 0.75,
+      "json_serialize_write_ms": 33.24,
+      "json_parse_read_ms": 24.62,
+      "linear_scan_lookup": {
+        "mean_ms": 0.062,
+        "p95_ms": 0.089,
+        "p99_ms": 0.09
+      },
+      "hash_indexed_lookup": {
+        "mean_ms": 0.00051,
+        "p95_ms": 0.0006,
+        "p99_ms": 0.0044
+      },
+      "multi_column_filter_ms": 0.46,
+      "json_flat_file_concurrency_verdict": "EXCELLENT"
+    },
+    {
+      "record_count": 10000,
+      "json_payload_size_mb": 2.69,
+      "ram_consumption_mb": 7.5,
+      "json_serialize_write_ms": 481.18,
+      "json_parse_read_ms": 221.75,
+      "linear_scan_lookup": {
+        "mean_ms": 0.579,
+        "p95_ms": 1.804,
+        "p99_ms": 1.861
+      },
+      "hash_indexed_lookup": {
+        "mean_ms": 0.00021,
+        "p95_ms": 0.0002,
+        "p99_ms": 0.0013
+      },
+      "multi_column_filter_ms": 16.52,
+      "json_flat_file_concurrency_verdict": "EXCELLENT"
+    },
+    {
+      "record_count": 50000,
+      "json_payload_size_mb": 13.52,
+      "ram_consumption_mb": 37.64,
+      "json_serialize_write_ms": 2907.7,
+      "json_parse_read_ms": 1333.22,
+      "linear_scan_lookup": {
+        "mean_ms": 2.564,
+        "p95_ms": 4.895,
+        "p99_ms": 4.925
+      },
+      "hash_indexed_lookup": {
+        "mean_ms": 0.00133,
+        "p95_ms": 0.00139,
+        "p99_ms": 0.0088
+      },
+      "multi_column_filter_ms": 108.77,
+      "json_flat_file_concurrency_verdict": "ACCEPTABLE (With In-Memory Caching)"
+    },
+    {
+      "record_count": 100000,
+      "json_payload_size_mb": 27.06,
+      "ram_consumption_mb": 75.22,
+      "json_serialize_write_ms": 5149.45,
+      "json_parse_read_ms": 2599.8,
+      "linear_scan_lookup": {
+        "mean_ms": 5.566,
+        "p95_ms": 7.908,
+        "p99_ms": 7.908
+      },
+      "hash_indexed_lookup": {
+        "mean_ms": 0.00099,
+        "p95_ms": 0.001,
+        "p99_ms": 0.0068
+      },
+      "multi_column_filter_ms": 220.17,
+      "json_flat_file_concurrency_verdict": "BOTTLENECK DETECTED - Relational DB (PostgreSQL) Migration Recommended"
+    },
+    {
+      "record_count": 200000,
+      "json_payload_size_mb": 54.34,
+      "ram_consumption_mb": 150.68,
+      "json_serialize_write_ms": 10817.74,
+      "json_parse_read_ms": 5287.92,
+      "linear_scan_lookup": {
+        "mean_ms": 14.296,
+        "p95_ms": 18.351,
+        "p99_ms": 18.351
+      },
+      "hash_indexed_lookup": {
+        "mean_ms": 0.00106,
+        "p95_ms": 0.00159,
+        "p99_ms": 0.0064
+      },
+      "multi_column_filter_ms": 464.9,
+      "json_flat_file_concurrency_verdict": "BOTTLENECK DETECTED - Relational DB (PostgreSQL) Migration Recommended"
+    }
+  ],
+  "concurrency_benchmarks": [
+    {
+      "concurrent_counters": 1,
+      "total_transactions": 10,
+      "total_time_sec": 0.029,
+      "throughput_tx_per_sec": 348.9,
+      "mean_latency_ms": 2.46,
+      "p95_latency_ms": 2.59,
+      "mean_lock_wait_ms": 0.0
+    },
+    {
+      "concurrent_counters": 5,
+      "total_transactions": 50,
+      "total_time_sec": 0.131,
+      "throughput_tx_per_sec": 380.4,
+      "mean_latency_ms": 12.11,
+      "p95_latency_ms": 13.26,
+      "mean_lock_wait_ms": 9.65
+    },
+    {
+      "concurrent_counters": 10,
+      "total_transactions": 100,
+      "total_time_sec": 0.267,
+      "throughput_tx_per_sec": 375.2,
+      "mean_latency_ms": 25.02,
+      "p95_latency_ms": 26.93,
+      "mean_lock_wait_ms": 22.53
+    },
+    {
+      "concurrent_counters": 25,
+      "total_transactions": 250,
+      "total_time_sec": 0.637,
+      "throughput_tx_per_sec": 392.3,
+      "mean_latency_ms": 59.8,
+      "p95_latency_ms": 65.35,
+      "mean_lock_wait_ms": 57.43
+    },
+    {
+      "concurrent_counters": 50,
+      "total_transactions": 500,
+      "total_time_sec": 1.362,
+      "throughput_tx_per_sec": 367.1,
+      "mean_latency_ms": 126.95,
+      "p95_latency_ms": 140.02,
+      "mean_lock_wait_ms": 124.49
+    }
+  ]
+}

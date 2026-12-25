@@ -1,0 +1,727 @@
+.pageContainer {
+  padding: 24px 32px;
+  max-width: 1500px;
+  margin: 0 auto;
+  font-family: 'Inter', sans-serif;
+  color: var(--text-main);
+}
+
+/* Header Sections */
+.headerCard {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.topHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.recordCount {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.doctorName {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.pageTitle {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.select {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--surface);
+  color: var(--text-main);
+  font-size: 13px;
+  outline: none;
+}
+
+.select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--surface);
+  color: var(--text-main);
+  font-size: 13px;
+  outline: none;
+  width: 100%;
+}
+
+.input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.inputReadOnly {
+  background-color: var(--bg-color);
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+/* Info Grid */
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.col2 { grid-column: span 2; }
+.col3 { grid-column: span 3; }
+.col4 { grid-column: span 4; }
+.col6 { grid-column: span 6; }
+.col8 { grid-column: span 8; }
+.col12 { grid-column: span 12; }
+
+.fieldGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fieldGroupHorizontal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.patientNameBadge {
+  background-color: var(--primary-soft);
+  color: var(--primary-hover);
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--primary-soft);
+}
+
+/* Tabs */
+.tabsContainer {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.tabBtn {
+  padding: 8px 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.tabBtn:hover {
+  background-color: var(--bg-color);
+  border-color: var(--border);
+}
+
+/* Main Layout */
+.mainLayout {
+  display: grid;
+  grid-template-columns: 8fr 4fr;
+  gap: 24px;
+  margin-bottom: 80px; /* Space for action bar */
+}
+
+/* Base Charges Grid */
+
+.headerInput {
+  width: 120px;
+}
+
+.receiptChargesGrid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 16px;
+  align-items: center;
+  background-color: transparent;
+  padding: 0;
+  border: none;
+  margin-bottom: 24px;
+}
+
+.rateHeader {
+  grid-column: 2;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.chargeLabel {
+  text-align: right;
+  align-self: center;
+}
+
+.baseChargesGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+  background-color: var(--surface);
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.chargeItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chargeItemLabel {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.chargeItemValue {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* Breakdown Tables Grid */
+.tablesGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.tableSection {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tableHeader {
+  background-color: var(--bg-color);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dataTable th {
+  text-align: left;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-color);
+}
+
+.dataTable td {
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--bg-color);
+}
+
+.dataTable tr:last-child td {
+  border-bottom: none;
+}
+
+.tableFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  background-color: var(--bg-color);
+  border-top: 1px solid var(--border);
+  gap: 12px;
+  align-items: center;
+}
+
+.totalInput {
+  width: 120px;
+  text-align: right;
+  font-weight: 600;
+}
+
+/* Summary Panel (Right Column) */
+.summaryPanel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  position: sticky;
+  top: 24px;
+}
+
+.summaryHeader {
+  background-color: var(--bg-color);
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.summaryContent {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.summaryLabel {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.summaryValue {
+  width: 140px;
+  text-align: right;
+}
+
+.summaryValueHigh {
+  background-color: var(--danger-soft);
+  color: var(--danger-hover);
+  border-color: var(--danger-soft);
+  font-weight: 600;
+}
+
+.summaryValueSuccess {
+  background-color: var(--success-soft);
+  color: var(--success);
+  border-color: var(--success-soft);
+  font-weight: 600;
+}
+
+.divider {
+  height: 1px;
+  background-color: var(--border);
+  margin: 4px 0;
+}
+
+.multiInputRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.percentInput {
+  width: 60px;
+  text-align: right;
+}
+
+/* Payment Section */
+.paymentSection {
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+}
+
+.paymentEntryRow {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.paymentTotals {
+  display: flex;
+  justify-content: space-between;
+  background-color: var(--bg-color);
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.paymentTotalItem {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.paymentTotalValue {
+  font-weight: 600;
+  color: var(--text-main);
+  font-size: 14px;
+}
+
+/* Action Bar */
+.actionBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.05);
+  z-index: 50;
+}
+
+.actionGroup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.actionItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.primaryBtn {
+  height: 40px;
+  padding: 0 20px;
+  background-color: var(--primary);
+  color: var(--surface);
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s;
+}
+
+.primaryBtn:hover {
+  background-color: var(--primary-hover);
+}
+
+.secondaryBtn {
+  height: 40px;
+  padding: 0 20px;
+  background-color: var(--surface);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+
+.secondaryBtn:hover:not(:disabled) {
+  background-color: var(--bg-color);
+  border-color: var(--border);
+}
+
+.secondaryBtn:disabled {
+  color: var(--text-muted);
+  background-color: var(--bg-color);
+  cursor: not-allowed;
+}
+
+.tertiaryBtn {
+  height: 40px;
+  padding: 0 16px;
+  background-color: transparent;
+  color: var(--text-muted);
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.tertiaryBtn:hover {
+  color: var(--text-main);
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (TABLET & MOBILE)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .pageContainer { padding: 16px 20px; }
+  .col2, .col3, .col4 { grid-column: span 6; }
+  .mainLayout { grid-template-columns: 1fr !important; gap: 20px !important; margin-bottom: 32px !important; }
+}
+
+@media (max-width: 768px) {
+  .pageContainer { padding: 12px 14px; gap: 16px; margin-bottom: 0 !important; }
+  .header, .topHeader { flex-direction: column !important; align-items: stretch !important; gap: 12px !important; padding-bottom: 12px !important; position: relative !important; }
+  .headerLeft, .headerRight, .titleArea, .headerActions { flex-wrap: wrap !important; justify-content: space-between !important; width: 100% !important; gap: 8px !important; }
+  .pageTitle { position: static !important; transform: none !important; text-align: center !important; font-size: 18px !important; margin: 4px 0 !important; }
+  .headerInput { flex: 1 1 100px !important; width: auto !important; max-width: 100% !important; }
+
+  .col2, .col3, .col4, .col6, .col8, .col12 { grid-column: span 12 !important; width: 100% !important; }
+  .infoGrid { grid-template-columns: 1fr !important; gap: 12px !important; }
+  
+  .mainLayout { grid-template-columns: 1fr !important; gap: 20px !important; margin-bottom: 24px !important; }
+  .tablesGrid { grid-template-columns: 1fr !important; gap: 16px !important; }
+  
+  .receiptChargesGrid { 
+    grid-template-columns: 1fr !important; 
+    gap: 8px !important; 
+    margin-bottom: 16px !important; 
+  }
+  .rateHeader { display: none !important; }
+  .chargeLabel { text-align: left !important; align-self: flex-start !important; }
+  
+  .baseChargesGrid { 
+    grid-template-columns: 1fr !important; 
+    gap: 10px !important; 
+    padding: 12px !important;
+  }
+  
+  .fieldGroup, .fieldGroupHorizontal, .formRow, .inputWithUnit { 
+    flex-direction: column !important; 
+    align-items: stretch !important; 
+    gap: 6px !important; 
+    width: 100% !important; 
+    min-width: 0 !important; 
+  }
+  
+  .label { 
+    width: auto !important; 
+    min-width: 0 !important; 
+    text-align: left !important; 
+    white-space: normal !important; 
+    padding-top: 0 !important; 
+  }
+  
+  .tableSection { 
+    max-width: 100% !important; 
+    width: 100% !important; 
+    min-width: 0 !important; 
+    overflow-x: auto !important; 
+    -webkit-overflow-scrolling: touch !important; 
+  }
+  
+  .dataTable { 
+    min-width: 0 !important; 
+    width: 100% !important; 
+  }
+
+  .tableFooter {
+    justify-content: space-between !important;
+  }
+  
+  .summaryPanel {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 16px !important;
+  }
+  
+  .summaryContent {
+    padding: 14px !important;
+    gap: 12px !important;
+  }
+  
+  .summaryRow {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+  
+  .summaryLabel {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+  }
+  
+  .summaryValue { 
+    width: 130px !important; 
+    max-width: 100% !important; 
+    flex-shrink: 0 !important;
+  }
+  
+  .multiInputRow {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+  
+  .percentInput {
+    width: 50px !important;
+  }
+
+  .paymentEntryRow {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  
+  .paymentEntryRow select {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
+  
+  .paymentEntryRow input {
+    flex: 1 1 calc(100% - 56px) !important;
+    width: auto !important;
+  }
+  
+  .paymentEntryRow button {
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 38px !important;
+    min-width: 44px !important;
+  }
+
+  .paymentTotals {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  
+  .paymentTotalItem {
+    display: flex !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+  }
+
+  .input, .select, .textarea { 
+    width: 100% !important; 
+    min-height: 38px; 
+    box-sizing: border-box !important;
+  }
+  
+  .actionBar { 
+    position: static !important; 
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important; 
+    width: 100% !important; 
+    padding: 16px 12px !important;
+    box-shadow: none !important;
+    border-radius: 8px !important;
+    margin-top: 20px !important;
+  }
+  
+  .actionGroup { 
+    display: flex !important;
+    flex-wrap: wrap !important; 
+    gap: 8px !important; 
+    width: 100% !important; 
+    align-items: center !important;
+  }
+  
+  .actionGroup > button, .actionBar button { 
+    flex: 1 1 120px !important; 
+    min-width: 90px !important; 
+    min-height: 40px !important; 
+    justify-content: center !important; 
+  }
+  
+  .actionItem {
+    flex: 0 0 auto !important;
+    min-width: auto !important;
+    width: auto !important;
+    height: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 0 4px !important;
+  }
+  
+  .checkbox {
+    width: 18px !important;
+    height: 18px !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .pageContainer { padding: 8px !important; gap: 10px !important; }
+  .headerCard { padding: 12px 10px !important; }
+  .summaryContent { padding: 10px !important; }
+  .actionGroup > button, .actionBar button { flex: 1 1 100% !important; }
+  .summaryRow {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+  }
+  .summaryValue {
+    width: 100% !important;
+  }
+  .multiInputRow {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+  .multiInputRow .summaryValue {
+    flex: 1 !important;
+  }
+}

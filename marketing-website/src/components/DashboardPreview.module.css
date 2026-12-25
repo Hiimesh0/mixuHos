@@ -1,0 +1,182 @@
+.showcaseFrame {
+  background-color: #ffffff;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.showcaseToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  background-color: var(--bg-subtle);
+  border-bottom: 1px solid var(--color-border);
+  flex-wrap: wrap;
+}
+
+.tabGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tabBtn {
+  padding: 8px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tabBtn:hover {
+  color: var(--color-navy);
+  background-color: #ffffff;
+}
+
+.tabActive {
+  color: var(--color-navy);
+  background-color: #ffffff;
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-xs);
+}
+
+.openAppLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-teal);
+}
+
+.openAppLink:hover {
+  color: var(--color-teal-dark);
+  text-decoration: underline;
+}
+
+.showcaseBody {
+  padding: 28px 24px;
+}
+
+.previewPane {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.paneHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.paneTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: 4px;
+}
+
+.paneSub {
+  font-size: 14.5px;
+  color: var(--color-text-secondary);
+  max-width: 660px;
+}
+
+.routeTag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  background-color: var(--bg-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+}
+
+.fieldPreviewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fieldBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.fieldLabel {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-teal);
+}
+
+.fieldValue {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.wardGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wardCard {
+  padding: 18px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.wardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14.5px;
+  color: var(--color-navy);
+}
+
+.statusVacant {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-teal);
+  background-color: var(--color-teal-subtle);
+  border: 1px solid var(--color-teal-border);
+  border-radius: var(--radius-sm);
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+.wardMeta {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 768px) {
+  .fieldPreviewGrid,
+  .wardGrid {
+    grid-template-columns: 1fr;
+  }
+  .showcaseBody {
+    padding: 20px 16px;
+  }
+}

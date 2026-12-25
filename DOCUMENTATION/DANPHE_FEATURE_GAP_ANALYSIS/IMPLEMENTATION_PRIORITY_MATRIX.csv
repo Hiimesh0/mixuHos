@@ -1,0 +1,51 @@
+Priority,Module #,Module,Current Mixu Status,Recommended Improvement,Dependencies,Complexity,Business Value
+P0,8,IPD Billing,IMPLEMENTED,Auto-sync IPD pharmacy & room transfers into InpatientBill,"ADT, Pharmacy",High,High
+P0,22,Medicine Inventory,PARTIALLY IMPLEMENTED,Build MedicineBatch & StockLedger models,Pharmacy,High,High
+P0,26,Batch and Expiry Management,MISSING,Implement MedicineBatch with FEFO,Inventory,High,High
+P0,31,Payment Management,IMPLEMENTED,Verify deposit/refund balance invariants,Billing,Medium,High
+P0,33,Admission,IMPLEMENTED,Make Admission + Bed allocation atomic in backend,Beds,Low,High
+P0,47,Roles and Permissions,IMPLEMENTED,CRITICAL P0: Apply SessionTokenAuthentication & HasPagePermission to all domain_views.py,Security,Low,High
+P0,48,Audit Logs,IMPLEMENTED,Add automatic audit logging mixin to GenericRepositoryDetailView,Security,Low,High
+P1,3,Patient Search,IMPLEMENTED,Add server-side pagination + indexed search in SQLite/PG,ORM migration,Medium,High
+P1,4,Patient History,PARTIALLY IMPLEMENTED,Build unified Patient 360 encounter timeline,PatientVisitsView,Medium,High
+P1,7,OPD Billing,IMPLEMENTED,Auto-pull pending OPD orders into Billing,"Orders, Pharmacy",Medium,High
+P1,9,Doctor Clinical Management,IMPLEMENTED,Add unified Doctor CPOE order panel,"Lab, Pharmacy",Medium,High
+P1,11,Prescription Management,DISCONNECTED,Create PrescriptionOrder model linked to PharmacyDispensing,Pharmacy,Medium,High
+P1,12,Investigation Orders,PARTIALLY IMPLEMENTED,Link InvestigationOrdered to Billing & LabQueue,"Lab, Billing",Medium,High
+P1,13,Laboratory Management,PARTIALLY IMPLEMENTED,Build TestMaster + structured LabResult entry & verification,InvestigationOrdered,High,High
+P1,14,Laboratory Sample Collection,MISSING,Add Sample Collection step in LabQueue,Lab,Medium,High
+P1,17,Nursing Station,PARTIALLY IMPLEMENTED,Add Vitals & I/O charting in NursingStation,Admission,Medium,High
+P1,19,Medication Administration,MISSING,Add MAR tab inside NursingStation,"Rx, Nursing",Medium,High
+P1,20,Pharmacy,PARTIALLY IMPLEMENTED,Connect Rx -> PharmacyDispensing -> Billing,"Rx, Billing",High,High
+P1,21,Pharmacy Sales,PARTIALLY IMPLEMENTED,Add Pharmacy POS billing & returns,"Pharmacy, Billing",High,High
+P1,23,Supplier Management,MISSING,Create SupplierMaster & /api/suppliers/,Procurement,Medium,High
+P1,24,Purchase Orders,MISSING,Create PurchaseOrder module,Supplier,Medium,High
+P1,25,Goods Received Notes,MISSING,Create GRN inward endpoint & UI,"PO, Batch",High,High
+P1,34,Discharge,IMPLEMENTED,Add optional billing-clearance check on Discharge,InpatientBill,Low,High
+P1,35,Patient Transfer,MISSING,Add BedTransferLog linked to Admission,"Admission, InpatientBill",Medium,High
+P1,46,User Management,IMPLEMENTED,Retain & add self-service password change,RBAC,Low,High
+P1,49,Reports and Analytics,PARTIALLY IMPLEMENTED,"Add Lab, Pharmacy, and ADT operational report presets",All Modules,Medium,High
+P2,2,Patient Registration,IMPLEMENTED,Add duplicate phone/name warning & photo upload,None,Low,Medium
+P2,5,Appointment Management,IMPLEMENTED,Add doctor slot availability & rescheduling,DoctorMaster,Medium,High
+P2,6,Patient Queue Management,PARTIALLY IMPLEMENTED,Add /token-display full-screen TV view,Appointments,Low,Medium
+P2,10,Clinical Notes,PARTIALLY IMPLEMENTED,Add structured SOAP/Progress note templates,DoctorDashboard,Medium,Medium
+P2,15,Radiology Management,PARTIALLY IMPLEMENTED,Add Radiology Worklist & modality templates,Orders,Medium,Medium
+P2,18,Ward Management,PARTIALLY IMPLEMENTED,Add ward consumable requests,Inventory,Medium,Medium
+P2,27,Inventory Management,MISSING,Add General Inventory after Pharmacy Inventory,Procurement,High,Medium
+P2,28,Sub-store Management,MISSING,Add SubStore entity for Pharmacy/Wards,Inventory,High,Medium
+P2,29,Stock Transfers,MISSING,Add StockTransfer workflow,Sub-store,High,Medium
+P2,32,Insurance and TPA,PARTIALLY IMPLEMENTED,Link TPAClaim to InpatientBill,Billing,Medium,Medium
+P2,36,Bed Management,IMPLEMENTED,Add Under-Maintenance / Cleaning state,Admission,Low,Medium
+P2,37,Emergency Department,MISSING,Add Emergency Triage & ER Board,Admission,Medium,High
+P2,38,Triage,MISSING,Include Triage inside Emergency module,Emergency,Low,High
+P2,39,Operation Theatre,PARTIALLY IMPLEMENTED,Add OT calendar & link OtEntry to InpatientBill,InpatientBill,Medium,Medium
+P2,40,Medical Records,PARTIALLY IMPLEMENTED,Add ICD-10 diagnosis field to PatientHistory/Discharge,Clinical,Medium,Medium
+P2,45,Doctor Roster,MISSING,Add Doctor Schedule/Roster,Appointments,Medium,Medium
+P2,50,Administration & System Configuration,IMPLEMENTED,Add automated backup scheduling,System,Low,Medium
+P3,1,Dashboard,IMPLEMENTED,Add pharmacy & lab turnaround widgets,None,Low,Medium
+P3,16,Echo Reports,IMPLEMENTED,Retain & add E2E serializer test,None,Low,High
+P3,30,Accounts,IMPLEMENTED,Retain Mixu Accounts; optionally add Ledger/Voucher export,Billing,Medium,Medium
+P3,41,Blood Bank,IMPLEMENTED,Retain Mixu Blood Bank module,None,Low,Medium
+P3,42,HR and Staff Management,PARTIALLY IMPLEMENTED,Add Staff HR profile fields,Users,Medium,Medium
+P4,43,Staff Attendance,MISSING,Postpone (P4) — external HR/biometric,HR,High,Low
+P4,44,Payroll,MISSING,Postpone (P4) — use dedicated accounting/HR,HR,High,Low

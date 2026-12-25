@@ -1,0 +1,223 @@
+.heroSection {
+  position: relative;
+  padding: 68px 0 76px;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.heroGrid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-teal);
+  margin-bottom: 14px;
+}
+
+.title {
+  font-size: 42px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: 18px;
+  letter-spacing: -0.025em;
+}
+
+.subtitle {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+  margin-bottom: 28px;
+  max-width: 580px;
+}
+
+.ctaGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.primaryCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--color-navy);
+  border: 1px solid var(--color-navy);
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease;
+}
+
+.primaryCta:hover {
+  background-color: var(--color-navy-hover);
+}
+
+.secondaryCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 22px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--color-navy);
+  background-color: #ffffff;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.secondaryCta:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--color-navy);
+}
+
+.quickFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+  padding-top: 22px;
+  border-top: 1px solid var(--color-border);
+}
+
+.factItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.factLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.factValue {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.heroPanel {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+  gap: 12px;
+}
+
+.panelTitle {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.panelMeta {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-teal);
+}
+
+.stageList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stageRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 14px;
+  background-color: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.stageNum {
+  font-family: var(--font-heading);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-teal);
+  background-color: var(--color-teal-subtle);
+  border: 1px solid var(--color-teal-border);
+  border-radius: var(--radius-sm);
+  padding: 3px 7px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.stageBody {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stageTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.stageDetail {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .title {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 640px) {
+  .heroSection {
+    padding: 44px 0 52px;
+  }
+  .title {
+    font-size: 29px;
+  }
+  .quickFacts {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

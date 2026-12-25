@@ -1,0 +1,80 @@
+{
+  "name": "frontend",
+  "private": true,
+  "version": "1.0.5",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "homepage": "https://Hiimesh0.github.io/mixuHos",
+  "scripts": {
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist",
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "electron:start": "electron .",
+    "electron:build": "node -e \"process.env.ELECTRON_BUILD='1'; require('child_process').execSync('npx vite build', {stdio:'inherit'})\" && npx electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.mixu.hospital",
+    "productName": "Mixu Hospital",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "public/favicon.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist_backend/mixu-backend",
+        "to": "backend"
+      },
+      {
+        "from": "build-resources/default-config",
+        "to": "default-config"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "public/favicon.ico"
+    },
+    "nsis": {
+      "artifactName": "MixuHospital-Setup.exe",
+      "installerIcon": "public/favicon.ico",
+      "uninstallerIcon": "public/favicon.ico",
+      "installerHeaderIcon": "public/favicon.ico",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mixu Hospital"
+    }
+  },
+  "dependencies": {
+    "@zxing/library": "^0.23.0",
+    "jsbarcode": "^3.12.3",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "lucide-react": "^1.52.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.4"
+  },
+  "devDependencies": {
+    "@types/jsbarcode": "^3.11.4",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "gh-pages": "^6.3.0",
+    "oxlint": "^1.81.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  }
+}

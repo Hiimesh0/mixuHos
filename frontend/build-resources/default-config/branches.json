@@ -1,0 +1,14 @@
+{
+  "branches": [
+    {
+      "id": "BRN-000001",
+      "code": "MAIN",
+      "name": "Mixu Hospital — Main Campus",
+      "city": "Surat",
+      "phone": "+91 261 2400100",
+      "accreditation": "NABH Accredited",
+      "is_primary": true,
+      "is_active": true
+    }
+  ]
+}

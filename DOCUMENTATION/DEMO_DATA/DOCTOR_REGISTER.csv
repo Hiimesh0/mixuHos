@@ -1,0 +1,7 @@
+ID,Name,Speciality,Department,RegNo,ConsultFee,FollowupFee,Mobile
+DR-101,Dr. Aarav Kulkarni,General Medicine,Internal Medicine,DEMO-REG-001,600.0,300.0,9000001001
+DR-102,Dr. Meera Iyer,Cardiology,Cardiology,DEMO-REG-002,1200.0,600.0,9000001002
+DR-103,Dr. Vikramaditya Rathore,Orthopedics,Orthopedics,DEMO-REG-003,900.0,450.0,9000001003
+DR-104,Dr. Ananya Chatterjee,Pediatrics,Pediatrics,DEMO-REG-004,700.0,350.0,9000001004
+DR-105,Dr. Kavita Deshmukh,Gynecology,Obstetrics & Gynecology,DEMO-REG-005,850.0,400.0,9000001005
+DR-106,Dr. Rohan Menon,General Surgery,Surgery,DEMO-REG-006,1000.0,500.0,9000001006

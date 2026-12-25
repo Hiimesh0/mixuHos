@@ -1,0 +1,27 @@
+# Local Operational / Demo Data & Credentials (never commit)
+backend/data/
+backend/data_demo_2026/
+BACKUP_JSON/
+DOCUMENTATION/DEMO_DATA/DEMO_CREDENTIALS_LOCAL.md
+
+# External / Reference Binaries & Large Local Folders
+Unicare Hospital/
+UNICARE_REVERSE_ENGINEERING/
+UNICARE_MIXUHOS_COMPARISON/
+scratch/
+SS/
+*.exe
+*.msi
+
+# Build & Dependencies
+node_modules/
+frontend/dist/
+frontend/release/
+backend/dist_backend/
+backend/build_backend/
+__pycache__/
+*.pyc
+.env
+.env.*
+.git_bak/
+frontend/.git_bak/

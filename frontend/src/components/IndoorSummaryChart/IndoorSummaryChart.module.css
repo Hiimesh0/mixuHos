@@ -1,0 +1,370 @@
+.pageContainer {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 24px 32px;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+  color: var(--text-main);
+  background-color: var(--bg-color);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+}
+
+.titleArea {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pageTitle {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.recordCount {
+  background-color: var(--primary-soft);
+  color: var(--primary-hover);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--primary-soft);
+}
+
+.headerActions {
+  display: flex;
+  gap: 12px;
+}
+
+.actionBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  height: 36px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.actionBtn:hover {
+  background-color: var(--bg-color);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+/* Main Content Area */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Filters Top Row */
+.filtersRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px 0 24px;
+  flex-wrap: wrap;
+}
+
+.fieldGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.input, .select {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--text-main);
+  height: 36px;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.input:focus, .select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.wPatient { width: 220px; }
+.wBillNo { width: 140px; }
+.wPrefix { width: 100px; }
+.wRecNo { width: 140px; }
+.wDate { width: 140px; }
+.wYear { width: 100px; }
+
+/* Timeline/Months Row */
+.timelineRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.monthTabs {
+  display: flex;
+  gap: 4px;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px;
+  overflow-x: auto;
+}
+
+.monthTab {
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.monthTab:hover {
+  background-color: var(--border);
+  color: var(--text-main);
+}
+
+.monthTab.active {
+  background-color: var(--surface);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* Table Area */
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 400px;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.dataTable th {
+  background-color: var(--bg-color);
+  color: var(--text-muted);
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.dataTable th:last-child {
+  border-right: none;
+}
+
+.dataTable td {
+  padding: 8px 12px;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.dataTable td:last-child {
+  border-right: none;
+}
+
+.dataTable tbody tr:hover {
+  background-color: var(--bg-color);
+}
+
+.rowNum {
+  color: var(--text-muted) !important;
+  font-size: 12px;
+  text-align: right;
+  width: 30px;
+}
+
+/* Status row styling (using standard colors instead of extreme neon) */
+.statusGreen td { color: var(--success); }
+.statusBlue td { color: var(--primary); }
+.statusRed td { color: var(--danger-hover); }
+
+/* Legend / Footer */
+.legendFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background-color: var(--bg-color);
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legendDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dotGreen { background-color: var(--success); }
+.dotBlue { background-color: var(--primary); }
+.dotRed { background-color: var(--danger-hover); }
+.dotBlack { background-color: var(--text-main); }
+
+.legendTextGreen { color: var(--success); }
+.legendTextBlue { color: var(--primary); }
+.legendTextRed { color: var(--danger-hover); }
+.legendTextBlack { color: var(--text-main); }
+
+/* Actions Dropdown */
+.actionCell {
+  position: relative;
+  text-align: center;
+}
+
+.actionMenuBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.actionMenuBtn:hover {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+}
+
+.dropdownMenu {
+  position: absolute;
+  right: 100%; /* Open to the left so it doesn't clip offscreen */
+  top: 0;
+  margin-right: 8px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  width: 240px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.dropdownItem {
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  align-items: center;
+}
+
+.dropdownItem:hover {
+  background-color: var(--bg-color);
+  color: var(--primary);
+}
+
+/* Hide scrollbar for dropdown but keep functionality */
+.dropdownMenu::-webkit-scrollbar {
+  width: 6px;
+}
+.dropdownMenu::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dropdownMenu::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 10px;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (TABLET & MOBILE)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .pageContainer { padding: 16px 20px; }
+}
+
+@media (max-width: 768px) {
+  .pageContainer { padding: 12px 14px; gap: 16px; }
+  .content { padding: 16px; gap: 16px; }
+  .header, .topHeader { flex-direction: column; align-items: stretch; gap: 12px; padding-bottom: 12px; }
+  .headerLeft, .headerRight, .titleArea, .headerActions { flex-wrap: wrap; justify-content: space-between; width: 100%; gap: 8px; }
+  .filtersRow, .timelineRow { flex-direction: column !important; align-items: stretch !important; gap: 12px !important; min-width: 0 !important; width: 100% !important; }
+  .fieldGroup, .fieldGroupHorizontal, .formRow, .inputWithUnit { flex-direction: column !important; align-items: stretch !important; gap: 6px !important; width: 100% !important; min-width: 0 !important; }
+  .label { width: auto !important; min-width: 0 !important; text-align: left !important; white-space: normal !important; padding-top: 0 !important; }
+  .wPatient, .wBillNo, .wPrefix, .wRecNo, .wDate, .wYear { max-width: 100% !important; width: 100% !important; min-width: 0 !important; }
+  .input, .select, .textarea { width: 100% !important; min-height: 38px; }
+  .tableWrapper, .tableSection, .tableContainer { overflow-x: auto !important; width: 100% !important; max-width: 100% !important; -webkit-overflow-scrolling: touch !important; }
+  .dataTable, table { min-width: 540px !important; width: 100% !important; }
+}
+
+@media (max-width: 480px) {
+  .pageContainer { padding: 10px; gap: 12px; }
+  .content { padding: 12px; gap: 12px; }
+}

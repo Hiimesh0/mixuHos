@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph Danphe["Danphe EMR (.NET 4.6.1 + Angular 7 + SQL Server)"]
+        D_PAT["Patient / ADT"] --> D_ORD["CPOE Orders"]
+        D_ORD --> D_LAB["Lab + LIS"]
+        D_ORD --> D_RAD["Radiology + DICOM"]
+        D_ORD --> D_PHM["Pharmacy + PO/GRN + Substore"]
+        D_LAB & D_RAD & D_PHM & D_PAT --> D_BIL["Unified OPD/IPD Billing"]
+        D_BIL --> D_ACC["Double-Entry Accounting"]
+    end
+
+    subgraph Mixu["MixuHos (React 19 + Electron + Django REST + JSON/ORM)"]
+        M_PAT["Patient Reg + UHID (IMPLEMENTED)"] --> M_APT["Appointments (IMPLEMENTED)"]
+        M_PAT --> M_IPD["Indoor Register + Beds (IMPLEMENTED)"]
+        M_DOC["Doctor Notes / Rx (DISCONNECTED from Pharmacy)"] -. "Gap" .-> M_PHM["Pharmacy Dispense (PARTIAL: No PO/GRN/Batch)"]
+        M_INV["Investigation Ordered (PARTIAL)"] --> M_LAB["Lab Queue (PARTIAL: No Analytes/Sample Barcode)"]
+        M_IPD --> M_BILL["OPD/IPD Billing + Deposits (IMPLEMENTED)"]
+        M_BILL --> M_ACC["Accounts PDF/Excel/CSV (IMPLEMENTED)"]
+    end

@@ -1,0 +1,52 @@
+.capGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
+}
+
+.capItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 18px;
+  border-top: 2px solid var(--color-border);
+}
+
+.capIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-teal-subtle);
+  color: var(--color-teal);
+  border: 1px solid var(--color-teal-border);
+  margin-bottom: 12px;
+}
+
+.capTitle {
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--color-navy);
+  margin-bottom: 8px;
+}
+
+.capDesc {
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 960px) {
+  .capGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .capGrid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+}
